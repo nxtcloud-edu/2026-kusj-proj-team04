@@ -47,7 +47,7 @@ app.config["JSON_AS_ASCII"] = False
 app.teardown_appcontext(close_db)
 # CSS/JS 캐시 무효화용 버전 (파일 수정 시각)
 _static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-ASSET_VERSION = str(int(max(os.path.getmtime(os.path.join(_static, f)) for f in ("css/style.css", "js/app.js"))))
+ASSET_VERSION = str(int(max(os.path.getmtime(os.path.join(_static, f)) for f in ("css/style.css", "js/app.js", "js/walk.js"))))
 init_db()
 
 
@@ -275,7 +275,7 @@ def library(user):
     recent = get_db().execute("SELECT * FROM entries WHERE user_id = ? ORDER BY entry_date DESC LIMIT 5",
                               (user["id"],)).fetchall()
     return render_template("library.html", user=user, prog=prog, reminder=reminder_of(user, prog),
-                           recent=[entry_dict(r) for r in recent])
+                           recent=[entry_dict(r) for r in recent], today=today().isoformat())
 
 
 @app.route("/shelf")

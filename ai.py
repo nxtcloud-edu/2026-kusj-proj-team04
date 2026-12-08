@@ -1,6 +1,6 @@
 """챗봇 '호담'의 두뇌.
 
-ANTHROPIC_API_KEY 가 있으면 Claude API로 일기를 분석하고,
+GEMINI_API_KEY 가 있으면 Google Gemini API로 일기를 분석하고,
 없거나 호출이 실패하면 규칙 기반(키워드) 분석으로 대신합니다.
 그래서 API 키 없이도 서비스 전체 흐름을 그대로 시연할 수 있습니다.
 """
@@ -12,10 +12,13 @@ from collections import Counter
 
 log = logging.getLogger(__name__)
 
-MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5-5")
-EFFORT = os.environ.get("CLAUDE_EFFORT", "low")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
 
 _client = None
+
+
+def _api_key():
+    return os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
 
 
 def _get_client():
@@ -23,14 +26,16 @@ def _get_client():
     global _client
     if _client is not None:
         return _client
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+    key = _api_key()
+    if not key:
         return None
     try:
-        import anthropic
+        from google import genai
+        from google.genai import types
 
-        _client = anthropic.Anthropic(timeout=90.0)
+        _client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=90_000))
     except Exception as exc:  # 패키지 미설치 등
-        log.warning("Anthropic 클라이언트를 만들지 못했습니다: %s", exc)
+        log.warning("Gemini 클라이언트를 만들지 못했습니다: %s", exc)
         _client = None
     return _client
 
@@ -40,38 +45,39 @@ def ai_enabled():
 
 
 def _call_json(system, user, schema, max_tokens=4000):
-    """구조화 출력(JSON 스키마)으로 Claude를 호출한다. 실패하면 None."""
+    """JSON 스키마 구조화 출력으로 Gemini를 호출한다. 실패하면 None."""
     client = _get_client()
     if client is None:
         return None
     try:
-        import anthropic
+        from google.genai import errors, types
 
-        response = client.beta.messages.create(
+        response = client.models.generate_content(
             model=MODEL,
-            max_tokens=max_tokens,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",  # 안전 분류기가 거절하면 서버에서 다른 모델로 이어서 처리
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={
-                "effort": EFFORT,
-                "format": {"type": "json_schema", "schema": schema},
-            },
+            contents=user,
+            config=types.GenerateContentConfig(
+                system_instruction=system,
+                response_mime_type="application/json",
+                response_json_schema=schema,
+                max_output_tokens=max_tokens,
+            ),
         )
-        if response.stop_reason in ("refusal", "max_tokens"):
-            log.warning("Claude 응답이 완료되지 않았습니다: %s", response.stop_reason)
+        text = response.text
+        if not text:
+            reason = response.candidates[0].finish_reason if response.candidates else "응답 없음"
+            log.warning("Gemini 응답이 비어 있습니다: %s", reason)
             return None
-        text = next((b.text for b in response.content if b.type == "text"), None)
-        return json.loads(text) if text else None
-    except anthropic.RateLimitError as exc:
-        log.warning("Claude 요청 한도 초과: %s", exc)
-    except anthropic.APIStatusError as exc:
-        log.warning("Claude API 오류 %s: %s", exc.status_code, exc)
-    except anthropic.APIConnectionError as exc:
-        log.warning("Claude 연결 실패: %s", exc)
-    except (ValueError, StopIteration) as exc:
-        log.warning("Claude 응답 해석 실패: %s", exc)
+        return json.loads(text)
+    except errors.ClientError as exc:   # 4xx: 키 오류, 요청 한도 초과 등
+        log.warning("Gemini 요청 오류 %s: %s", exc.code, exc)
+    except errors.ServerError as exc:   # 5xx
+        log.warning("Gemini 서버 오류 %s: %s", exc.code, exc)
+    except errors.APIError as exc:
+        log.warning("Gemini API 오류: %s", exc)
+    except ValueError as exc:
+        log.warning("Gemini 응답 해석 실패: %s", exc)
+    except Exception as exc:            # 네트워크 끊김·타임아웃 등
+        log.warning("Gemini 호출 실패: %s", exc)
     return None
 
 
@@ -190,9 +196,9 @@ def analyze_entry(profile, content, followups=None):
         qa = "\n".join(f"Q. {f['q']}\nA. {f.get('a') or '(미답변)'}" for f in followups)
         extra = f"\n\n[추가 질문과 답변]\n{qa}"
     user = f"[작성자 정보]\n{_profile_text(profile)}\n\n[오늘의 일기]\n{content}{extra}"
-    result = _call_json(ANALYSIS_SYSTEM, user, ANALYSIS_SCHEMA, max_tokens=3000)
+    result = _call_json(ANALYSIS_SYSTEM, user, ANALYSIS_SCHEMA, max_tokens=4000)
     if result:
-        result["source"] = "claude"
+        result["source"] = "gemini"
         if profile.get("interest"):
             result["suggested_fields"], result["field_message"] = [], ""
         return result
@@ -316,9 +322,9 @@ def generate_portfolio(profile, entries, kind="final"):
                      f"(요약: {a.get('headline', '')} {a.get('summary', '')})" + (f"\n(추가 답변: {qa})" if qa else ""))
     label = "작성 기간 전체" if kind == "final" else "지금까지 모은 일부 기간(중간 결과물)"
     user = f"[작성자 정보]\n{_profile_text(profile)}\n작성 기간: {profile.get('period_days')}일, 대상: {label}\n\n[일기 모음]\n" + "\n\n".join(lines)
-    result = _call_json(PORTFOLIO_SYSTEM, user, PORTFOLIO_SCHEMA, max_tokens=8000)
+    result = _call_json(PORTFOLIO_SYSTEM, user, PORTFOLIO_SCHEMA, max_tokens=8192)
     if result:
-        result["source"] = "claude"
+        result["source"] = "gemini"
         return result
     return _fallback_portfolio(profile, entries, kind)
 

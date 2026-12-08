@@ -104,7 +104,7 @@ Python(Flask) + SQLite로 만든 웹 앱입니다. 별도 DB 서버 없이 `data
 | --- | --- |
 | 작성 기간 설정 (30/50/100일) | 회원가입 직후 `내 정보` 화면 (`/setup`) — 기간별 책 표지 중 선택 |
 | 작성자 기본 정보 (나이·성별·학력·전공·관심 분야 / 없음) | `/setup` |
-| 책장에서 책 꺼내 일기 쓰기 | `/shelf` 책장의 빈칸(날짜)을 누르면 책이 빠져나오며 펼친 일기장(`/write`)으로 이동 |
+| 책장에서 책 꺼내 일기 쓰기 | 로비에서 호담이를 움직여 책장으로 가거나 `/shelf` 책장의 빈칸(날짜)을 누르면 책이 빠져나오며 펼친 일기장(`/write`)으로 이동 |
 | AI 하루 요약 (성과 → "오늘은 ~ 해냄!", 없으면 질문·활동 추천) | 일기 저장 시 챗봇 **호담**이 요약 (`ai.py`) |
 | 추가 질문 | 포트폴리오 재료가 부족하면 요약 아래에 추가 질문 → 답하면 요약을 다시 생성 |
 | 포트폴리오 생성 (책 모양) | 작성 기간을 채우면 `포트폴리오 엮기` → 책 모양 포트폴리오 + **도서 대출증** 출력(인쇄/PDF) |
@@ -113,7 +113,7 @@ Python(Flask) + SQLite로 만든 웹 앱입니다. 별도 DB 서버 없이 `data
 | 작성 독촉 알림 | 상단 🔔 + 로비 배너(놓친 일수에 따라 단계별 문구), 브라우저 알림 허용 시 푸시 알림 |
 | 이스터에그 📜 | 일기 7편마다 책장 사이에 쪽지가 숨음 → 클릭 시 그 기간의 **중간 포트폴리오** 생성 |
 
-AI 요약은 **Claude API**(`claude-opus-5-5`)를 사용합니다. `ANTHROPIC_API_KEY`가 없거나 호출이 실패하면
+AI 요약은 **Google Gemini API**(기본 `gemini-3.6-flash`)를 사용합니다. `GEMINI_API_KEY`가 없거나 호출이 실패하면
 **규칙 기반 기본 요약**으로 자동 전환되어, 키 없이도 모든 흐름을 시연할 수 있습니다.
 
 ### 서버에서 실행 (Linux)
@@ -123,7 +123,7 @@ git clone https://github.com/nxtcloud-edu/2026-kusj-proj-team04.git
 cd 2026-kusj-proj-team04
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # ANTHROPIC_API_KEY 입력 (선택)
+cp .env.example .env          # GEMINI_API_KEY 입력 (선택)
 python seed_demo.py           # (선택) 시연용 계정 생성: demo / demo1234, friend / demo1234
 gunicorn -w 2 -b 0.0.0.0:8000 --timeout 180 app:app
 ```
@@ -147,6 +147,8 @@ python -m venv .venv
 
 ### 시연 팁
 
+- 로비(도서관)에서는 **방향키/WASD**로 호담이를 움직이고 **Space/Enter**로 책장·책상·게시판·2층 계단에 들어갑니다. 바닥이나 장소를 클릭(터치)해도 걸어가고, 모바일에서는 방향 패드가 나타납니다.
+
 - `python seed_demo.py` 로 만든 **demo** 계정은 30일 중 29일을 작성한 상태입니다.
   - 책장에 숨은 📜 쪽지 → 중간 포트폴리오
   - 오늘 일기 1편을 쓰면 기간 완료 → 로비에서 `포트폴리오 엮기` → 책 + 대출증
@@ -157,7 +159,7 @@ python -m venv .venv
 
 ```
 app.py            Flask 라우트 (인증, 책장, 일기, 포트폴리오, 매칭, 알림)
-ai.py             챗봇 호담: Claude 구조화 출력 + 규칙 기반 대체 분석
+ai.py             챗봇 호담: Gemini 구조화(JSON) 출력 + 규칙 기반 대체 분석
 db.py             SQLite 스키마/연결
 seed_demo.py      시연용 데이터
 templates/        Jinja 화면 (로비, 책장, 일기장, 포트폴리오, 매칭 …)
@@ -169,9 +171,8 @@ static/css, js/   스타일과 화면 스크립트
 
 | 이름 | 설명 | 기본값 |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Claude API 키 (없으면 기본 요약 모드) | — |
-| `CLAUDE_MODEL` | 사용할 모델 | `claude-opus-5-5` |
-| `CLAUDE_EFFORT` | 추론 강도 (`low`/`medium`/`high`) | `low` |
+| `GEMINI_API_KEY` | Gemini API 키, [Google AI Studio](https://aistudio.google.com/apikey)에서 발급 (없으면 기본 요약 모드) | — |
+| `GEMINI_MODEL` | 사용할 Gemini 모델 | `gemini-3.6-flash` |
 | `SECRET_KEY` | 세션 키 (없으면 `data/secret_key` 자동 생성) | — |
 | `PORT` | `python app.py` 실행 시 포트 | `8000` |
 | `NOTE_EVERY` | 이스터에그 쪽지가 나타나는 일기 간격 | `7` |

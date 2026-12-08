@@ -14,42 +14,43 @@
       </div>
 
       <h2 class="mt">작성자 기본 정보</h2>
+      <p class="hint"><span class="req" title="필수 입력">⁕</span> 표시는 꼭 입력해야 하는 항목이에요.</p>
       <div class="grid2">
         <div>
-          <label for="nickname">닉네임</label>
+          <label for="nickname">닉네임 <span class="req" title="필수 입력">⁕</span></label>
           <input id="nickname" type="text" name="nickname" maxlength="20" value="{{ user.nickname }}" required>
         </div>
         <div>
-          <label for="age">나이</label>
+          <label for="age">나이 <span class="req" title="필수 입력">⁕</span></label>
           <input id="age" type="number" name="age" min="10" max="99" value="{{ user.age or '' }}" required>
         </div>
       </div>
 
-      <label>성별</label>
+      <label>성별 <span class="req" title="필수 입력">⁕</span></label>
       <div class="choice">
         {% for g in genders %}
-          <input type="radio" id="g{{ loop.index }}" name="gender" value="{{ g }}" {{ 'checked' if user.gender == g or (not user.gender and loop.last) }}>
+          <input type="radio" id="g{{ loop.index }}" name="gender" value="{{ g }}" required {{ 'checked' if user.gender == g or (not user.gender and loop.last) }}>
           <label class="opt" for="g{{ loop.index }}">{{ g }}</label>
         {% endfor %}
       </div>
 
       <div class="grid2">
         <div>
-          <label for="education">학력</label>
+          <label for="education">학력 <span class="req" title="필수 입력">⁕</span></label>
           <select id="education" name="education" required>
             {% for e in educations %}<option {{ 'selected' if user.education == e or (not user.education and e == '대학교 재학') }}>{{ e }}</option>{% endfor %}
           </select>
         </div>
         <div>
-          <label for="major">전공</label>
+          <label for="major">전공 <span class="req" title="필수 입력">⁕</span></label>
           <input id="major" type="text" name="major" maxlength="40" value="{{ user.major or '' }}" placeholder="예: 컴퓨터융합소프트웨어학과" required>
         </div>
       </div>
 
-      <label>관심 분야</label>
+      <label>관심 분야 <span class="req" title="필수 입력">⁕</span></label>
       {% set custom = user.interest and user.interest not in interests %}
       <div class="choice">
-        <input type="radio" id="i0" name="interest" value="없음" {{ 'checked' if not user.interest }}>
+        <input type="radio" id="i0" name="interest" value="없음" required {{ 'checked' if not user.interest }}>
         <label class="opt" for="i0">없음 (추천받기)</label>
         {% for it in interests %}
           <input type="radio" id="i{{ loop.index }}" name="interest" value="{{ it }}" {{ 'checked' if user.interest == it }}>
@@ -64,13 +65,13 @@
       <label for="contact">연락처 <span class="muted">(선택 · 관심사 매칭이 성사된 상대에게만 보여요)</span></label>
       <input id="contact" type="text" name="contact" maxlength="80" value="{{ user.contact or '' }}" placeholder="예: 오픈채팅 링크, 인스타 아이디">
 
-      <h2 class="mt">작성 기간</h2>
+      <h2 class="mt">작성 기간 {% if first_time %}<span class="req" title="필수 입력">⁕</span>{% endif %}</h2>
       {% if first_time %}
         <p class="hint" style="margin-bottom:8px">기간이 끝나면 그동안의 기록이 한 권의 책이 돼요. 한 번 고르면 바꿀 수 없어요.</p>
         <div class="period-cards">
           {% for p in periods %}
           <div>
-            <input type="radio" id="p{{ p }}" name="period_days" value="{{ p }}" {{ 'checked' if p == 30 }}>
+            <input type="radio" id="p{{ p }}" name="period_days" value="{{ p }}" required {{ 'checked' if p == 30 }}>
             <label for="p{{ p }}">
               <img src="{{ url_for('static', filename='assets/objects/book_portfolio_' ~ p ~ 'd.png') }}" alt="">
               <b>{{ p }}일</b>

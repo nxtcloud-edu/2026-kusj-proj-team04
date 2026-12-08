@@ -19,15 +19,14 @@
       </div>
       <div class="page right" id="right-page">
         <div class="date">호담이의 메모</div>
-        <div id="right-body" style="font-family:var(--serif);font-size:clamp(.8rem,1.6vw,1rem);line-height:2;overflow:auto">
+        <div id="right-body" class="memo">
           {% if entry and entry.analysis %}
-            <b style="color:var(--burgundy)">{{ entry.analysis.headline }}</b><br>
+            <b>{{ entry.analysis.headline }}</b><br>
             {% for k in entry.analysis.keywords[:5] %}#{{ k }} {% endfor %}
           {% else %}
-            왼쪽 페이지에 일기를 다 쓰면<br>
-            아래 <b>‘책 덮고 호담이에게 맡기기’</b>를 눌러 주세요.<br>
-            관심 분야 <b>{{ user.interest or '(없음)' }}</b>를 중심으로<br>
-            하루를 요약해 드릴게요.
+            일기를 다 쓰면 아래 버튼을 눌러요.<br>
+            관심 분야 <b>{{ user.interest or '(없음)' }}</b> 중심으로<br>
+            호담이가 하루를 요약해 줄게요.
           {% endif %}
         </div>
       </div>
@@ -67,7 +66,7 @@
       const data = await api('/api/entries', body);
       renderSummary(result, data.id, data.analysis, data.followups, INTEREST);
       document.getElementById('right-body').innerHTML =
-        `<b style="color:var(--burgundy)">${esc(data.analysis.headline)}</b><br>` +
+        `<b>${esc(data.analysis.headline)}</b><br>` +
         (data.analysis.keywords || []).slice(0, 5).map(k => '#' + esc(k)).join(' ');
       if (data.progress.complete && !data.progress.final_id) {
         toast('작성 기간을 모두 채웠어요! 로비에서 포트폴리오를 엮어 보세요 📖', 6000);

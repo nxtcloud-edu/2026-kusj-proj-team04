@@ -123,6 +123,7 @@ input[type=text], input[type=password], input[type=number], input[type=date], se
   outline: none;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
+.req { color: #d32f2f; font-weight: 700; margin-left: 2px; }
 .hint { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
@@ -199,6 +200,40 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 .recent a:hover { background: var(--wall); }
 .recent .d { font-family: var(--serif); color: var(--burgundy); white-space: nowrap; }
 
+/* ---------- 걸어 다니는 로비 맵 ---------- */
+.map-wrap { margin-bottom: 4px; }
+.map {
+  position: relative; width: min(100%, 117vh); aspect-ratio: 1440 / 960; margin: 0 auto;
+  background: url(../assets/backgrounds/bg_library_hall.png) center / 100% 100% no-repeat;
+  image-rendering: pixelated; border: 4px solid var(--ink); box-shadow: 6px 6px 0 rgba(52,38,50,.3);
+  overflow: hidden; outline: none; cursor: pointer; user-select: none; touch-action: manipulation;
+}
+.map:focus-visible { box-shadow: 0 0 0 4px var(--burgundy); }
+.map .spot { position: absolute; display: block; border: 3px dashed transparent; }
+.map .spot.near, .map .spot:hover { border-color: var(--cream); background: rgba(251,246,238,.18); animation: blink 1s steps(2) infinite; }
+.map .player {
+  position: absolute; width: 8.3%; image-rendering: pixelated; pointer-events: none;
+  transform: translate(-50%, -100%); z-index: 5; transition: none;
+}
+.map .player.walk { animation: walk .32s steps(2) infinite; }
+.map .player.flip { transform: translate(-50%, -100%) scaleX(-1); }
+@keyframes walk { 50% { margin-top: -1.2%; } }
+.spot-tip {
+  position: absolute; z-index: 2000; transform: translate(-50%, -100%);
+  background: var(--ink); color: var(--cream); padding: 2px 10px; white-space: nowrap;
+  font-size: clamp(.7rem, 1.6vw, .95rem); border: 2px solid var(--cream); pointer-events: none;
+}
+.map-help { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: .85rem; background: rgba(251,246,238,.9); padding: 4px 8px; border: 2px solid var(--ink); }
+kbd { font-family: inherit; border: 2px solid var(--ink); border-bottom-width: 3px; padding: 0 4px; background: var(--cream); font-size: .8em; }
+.dpad { display: none; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); gap: 2px; }
+.dpad button { font-size: 1rem; border: 2px solid var(--ink); background: var(--cream); color: var(--ink); touch-action: none; }
+.dpad [data-dir=up] { grid-column: 2; grid-row: 1; }
+.dpad [data-dir=left] { grid-column: 1; grid-row: 2; }
+.dpad [data-dir=act] { grid-column: 2; grid-row: 2; background: var(--burgundy); color: var(--cream); }
+.dpad [data-dir=right] { grid-column: 3; grid-row: 2; }
+.dpad [data-dir=down] { grid-column: 2; grid-row: 3; }
+@media (pointer: coarse), (max-width: 720px) { .dpad { display: grid; } }
+
 /* ---------- 책장 ---------- */
 .shelf-wrap { background: rgba(251, 246, 238, .92); }
 .shelf {
@@ -255,7 +290,16 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 @keyframes open-book { from { transform: scaleX(.3) translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .book-open .page { position: absolute; top: 11%; bottom: 14%; image-rendering: auto; display: flex; flex-direction: column; }
 .book-open .page.left { left: 8%; width: 38%; top: 22%; }
-.book-open .page.right { left: 54%; width: 38%; }
+/* 오른쪽 페이지: 이미지의 점선(y=142,192…442 / x=500~795, 880×600 기준)에 글줄을 맞춘다 */
+.book-open { container-type: inline-size; }
+.book-open .page.right {
+  left: 56.8%; width: 33.6%; top: 14.6%; bottom: auto;
+  height: calc(5.682cqw * 7); overflow: hidden; display: block;
+  font-family: var(--serif); font-size: 2.3cqw; line-height: 5.682cqw;
+}
+.book-open .page.right .date, .book-open .page.right .memo { font-size: inherit; line-height: inherit; margin: 0; }
+.book-open .page.right .memo { overflow-wrap: anywhere; }
+.book-open .page.right .memo b { color: var(--burgundy); }
 .book-open .page .date { font-family: var(--serif); color: var(--burgundy); font-weight: 700; font-size: clamp(.9rem, 2vw, 1.2rem); }
 .book-open input.title { border: 0; border-bottom: 2px dashed var(--wood); box-shadow: none; background: transparent; font-family: var(--serif); font-size: clamp(1rem, 2.2vw, 1.4rem); padding: 4px 0; }
 .book-open textarea {
@@ -269,6 +313,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 @media (max-width: 720px) {
   .book-open { aspect-ratio: auto; background: var(--cream); border: 4px solid var(--burgundy); padding: 16px; }
   .book-open .page { position: static; width: auto !important; }
+  .book-open .page.right { height: auto; font-size: 1rem; line-height: 2; margin-top: 12px; border-top: 2px dashed var(--wood); }
   .book-open textarea { min-height: 220px; }
 }
 

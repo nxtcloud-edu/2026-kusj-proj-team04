@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}도서관 로비{% endblock %}
 {% block body %}
-<main class="scene hall">
+<main class="scene">
   <div class="container">
     {% with messages = get_flashed_messages() %}{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
 
@@ -13,7 +13,31 @@
     </div>
     {% endif %}
 
-    <div class="lobby">
+    <section class="map-wrap">
+      <div class="map" id="map" tabindex="0" aria-label="도서관 로비. 방향키나 WASD로 걷고, 스페이스나 엔터로 상호작용해요. 바닥을 눌러 이동할 수도 있어요.">
+        {# 좌표는 배경 이미지(1440×960) 기준 x1,y1,x2,y2 #}
+        <a class="spot" data-rect="110,380,570,700" href="{{ url_for('shelf') }}" data-label="📚 책장 — 책 꺼내서 일기 쓰기"></a>
+        <a class="spot" data-rect="870,380,1330,700" href="{{ url_for('shelf') }}" data-label="📚 책장 — 지난 일기 다시 읽기"></a>
+        <a class="spot" data-rect="610,550,835,700" href="{{ url_for('shelf') if prog.period_over else url_for('write', date=today) }}" data-label="✏️ 책상 — 오늘 일기 쓰기"></a>
+        <a class="spot" data-rect="700,70,870,190" data-zone="690,290,880,340" href="{{ url_for('match') }}" data-label="📌 게시판 — 관심사 매칭"></a>
+        <a class="spot" data-rect="1150,0,1320,295" data-zone="1150,215,1320,330" href="{{ url_for('portfolio_list') }}" data-label="🪜 2층 — 포트폴리오 서가"></a>
+        <a class="spot" data-rect="110,740,330,940" href="{{ url_for('setup') }}" data-label="🪪 안내 데스크 — 내 정보"></a>
+        <img class="player" id="player" src="{{ url_for('static', filename='assets/character/hodam_idle.png') }}" alt="호담 (나)">
+        <div class="spot-tip" id="spot-tip" hidden></div>
+      </div>
+      <div class="map-help">
+        <span><kbd>←↑↓→</kbd>/<kbd>WASD</kbd> 걷기 · <kbd>Space</kbd>/<kbd>Enter</kbd> 들어가기 · 바닥을 눌러도 이동해요</span>
+        <div class="dpad no-print" aria-hidden="true">
+          <button type="button" data-dir="up">▲</button>
+          <button type="button" data-dir="left">◀</button>
+          <button type="button" data-dir="act">●</button>
+          <button type="button" data-dir="right">▶</button>
+          <button type="button" data-dir="down">▼</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="lobby mt">
       <section class="dialog">
         {% set pose = 'cheer' if prog.complete else ('read' if prog.wrote_today else 'wave') %}
         <div class="hodam">
@@ -44,7 +68,7 @@
           <div class="stat"><b>D-{{ prog.remaining_days }}</b>{{ prog.end }}</div>
         </div>
         <p class="muted" style="margin:8px 0 0">관심 분야: <b>{{ user.interest or '아직 없음 (일기를 쓰면 추천해 드려요)' }}</b>
-          {% if not ai_enabled %}<span class="badge" title="ANTHROPIC_API_KEY가 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>{% endif %}</p>
+          {% if not ai_enabled %}<span class="badge" title="GEMINI_API_KEY가 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>{% endif %}</p>
 
         <div class="btn-row mt">
           <a class="btn" href="{{ url_for('shelf') }}"><img src="{{ url_for('static', filename='assets/icons/32/icon_pencil.png') }}" alt="">{{ '오늘 일기 다시 보기' if prog.wrote_today else '오늘 일기 쓰기' }}</a>
@@ -85,6 +109,7 @@
 </main>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/walk.js') }}?v={{ asset_v }}"></script>
 <script>
   const mk = document.getElementById('make-final');
   if (mk) mk.addEventListener('click', () => makeFinalPortfolio(mk));

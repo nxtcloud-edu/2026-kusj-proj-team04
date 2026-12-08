@@ -27,19 +27,19 @@
       </div>
 
       <form method="post" action="{{ url_for('login') }}" data-panel="login">
-        <label for="l-id">아이디</label>
+        <label for="l-id">아이디 <span class="req" title="필수 입력">⁕</span></label>
         <input id="l-id" type="text" name="username" required autocomplete="username">
-        <label for="l-pw">비밀번호</label>
+        <label for="l-pw">비밀번호 <span class="req" title="필수 입력">⁕</span></label>
         <input id="l-pw" type="password" name="password" required autocomplete="current-password">
         <div class="btn-row mt"><button class="btn" type="submit">입장하기</button></div>
       </form>
 
       <form method="post" action="{{ url_for('signup') }}" data-panel="signup" hidden>
-        <label for="s-id">아이디 <span class="muted">(3자 이상)</span></label>
+        <label for="s-id">아이디 <span class="req" title="필수 입력">⁕</span> <span class="muted">(3자 이상)</span></label>
         <input id="s-id" type="text" name="username" required minlength="3" autocomplete="username">
-        <label for="s-pw">비밀번호 <span class="muted">(4자 이상)</span></label>
+        <label for="s-pw">비밀번호 <span class="req" title="필수 입력">⁕</span> <span class="muted">(4자 이상)</span></label>
         <input id="s-pw" type="password" name="password" required minlength="4" autocomplete="new-password">
-        <label for="s-nick">닉네임</label>
+        <label for="s-nick">닉네임 <span class="muted">(선택)</span></label>
         <input id="s-nick" type="text" name="nickname" maxlength="20" placeholder="도서관에서 불릴 이름">
         <div class="btn-row mt"><button class="btn sage" type="submit">회원증 발급</button></div>
       </form>
