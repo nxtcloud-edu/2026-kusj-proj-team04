@@ -44,3 +44,9 @@
 - [x] 수정 소스 및 releases/junyeong-s3-login-fix.zip을 함께 커밋 대상으로 준비
 - [x] releases/README.md에 S3 업로드 및 frontend 빌드·배포 방법 기록
 - AWS 운영 배포는 팀원이 별도로 수행. 이번 작업은 dev/junyeong 브랜치 공유.
+
+## 2026-12-08 / junyeong / Kiro 배포 인계 문서
+- [x] KIRO_DEPLOY.md 추가: frontend 실행 위치, 대상 브랜치·버킷·리전, AWS 인증·환경 점검, 기존 파일 백업, PowerShell/Bash 배포, 재로그인·복수 선택·앞마당 운영 검증, 롤백 절차
+- [x] AGENTS.md와 releases/README.md에 가이드 연결
+- [x] 기존 deploy.mjs 및 빌드 설정과 명령 비교, 문서 경로와 git diff --check 확인
+- 문서 작업이며 AWS 업로드는 수행하지 않음. 운영 배포·검증은 배포 담당자가 기록할 것.
