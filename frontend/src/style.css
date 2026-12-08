@@ -412,3 +412,9 @@ kbd { font-family: inherit; border: 2px solid var(--ink); border-bottom-width: 3
   .card-wrap { page-break-before: always; }
   .checkout, .checkout .stamp { animation: none; }
 }
+
+.map.outdoor { background-image: url(/assets/backgrounds/bg_campus_entrance.png); }
+.courtyard-title { text-align:center; margin:0 auto 18px; }
+.courtyard-title > span {color:var(--burgundy);font-weight:bold;letter-spacing:.15em;}
+.courtyard-title h1 {font-size:clamp(1.2rem,3vw,1.8rem);margin:6px 0;}
+.courtyard-title p {margin:0;}.courtyard-caption {text-align:center;font-size:.9rem;}

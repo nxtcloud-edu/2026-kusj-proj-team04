@@ -8,7 +8,9 @@ const me = await boot('setup', {setup: false});
 const u = me.user;
 const first = !u.period_days;
 const interests = me.interests;
-const custom = u.interest && !interests.includes(u.interest);
+const selected = (u.interest || '').split(' / ').filter(Boolean);
+const customValues = selected.filter(x => !interests.includes(x));
+const custom = customValues.length > 0;
 const app = document.getElementById('app');
 
 app.innerHTML = `
@@ -37,12 +39,12 @@ app.innerHTML = `
     </div>
     <label>관심 분야 ${REQ}</label>
     <div class="choice">
-      <input type="radio" id="i0" name="interest" value="없음" required ${!u.interest ? 'checked' : ''}><label class="opt" for="i0">없음 (추천받기)</label>
-      ${interests.map((it, i) => `<input type="radio" id="i${i + 1}" name="interest" value="${esc(it)}" ${u.interest === it ? 'checked' : ''}><label class="opt" for="i${i + 1}">${esc(it)}</label>`).join('')}
-      <input type="radio" id="icustom" name="interest" value="직접 입력" ${custom ? 'checked' : ''}><label class="opt" for="icustom">직접 입력</label>
+      <input type="checkbox" id="i0" name="interest" value="없음" ${!u.interest ? 'checked' : ''}><label class="opt" for="i0">없음 (추천받기)</label>
+      ${interests.map((it, i) => `<input type="checkbox" id="i${i + 1}" name="interest" value="${esc(it)}" ${selected.includes(it) ? 'checked' : ''}><label class="opt" for="i${i + 1}">${esc(it)}</label>`).join('')}
+      <input type="checkbox" id="icustom" name="interest" value="직접 입력" ${custom ? 'checked' : ''}><label class="opt" for="icustom">직접 입력</label>
     </div>
-    <input type="text" id="interest_custom" class="mt" maxlength="30" placeholder="관심 분야를 직접 적어 주세요" value="${custom ? esc(u.interest) : ''}" ${custom ? '' : 'hidden'}>
-    <p class="hint">'없음'을 고르면 호담이가 일기를 보고 어울리는 분야를 추천해 줘요.</p>
+    <input type="text" id="interest_custom" class="mt" maxlength="30" placeholder="관심 분야를 직접 적어 주세요" value="${custom ? esc(customValues.join(' / ')) : ''}" ${custom ? '' : 'hidden'}>
+    <p class="hint">여러 분야를 함께 선택할 수 있어요. '없음'을 고르면 호담이가 일기를 보고 어울리는 분야를 추천해 줘요.</p>
     <label for="contact">연락처 <span class="muted">(선택 · 관심사 매칭이 성사된 상대에게만 보여요)</span></label>
     <input id="contact" type="text" name="contact" maxlength="80" value="${esc(u.contact || '')}" placeholder="예: 오픈채팅 링크, 인스타 아이디">
 
@@ -63,23 +65,27 @@ app.innerHTML = `
 </div>`;
 
 const customInput = document.getElementById('interest_custom');
-document.querySelectorAll('input[name=interest]').forEach(r => r.addEventListener('change', () => {
-  customInput.hidden = !(r.value === '직접 입력' && r.checked);
-  if (!customInput.hidden) customInput.focus();
+const choices = [...document.querySelectorAll('input[name=interest]')];
+choices.forEach(r => r.addEventListener('change', () => {
+ if (r.checked && r.value === '없음') choices.forEach(x => {if(x !== r) x.checked = false;});
+ else if(r.checked) document.getElementById('i0').checked = false;
+ if(!choices.some(x => x.checked)) document.getElementById('i0').checked = true;
+ customInput.hidden = !document.getElementById('icustom').checked;
+ if(!customInput.hidden && r.id === 'icustom') customInput.focus();
 }));
 
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target));
-  if (body.interest === '직접 입력') {
-    body.interest = customInput.value.trim();
-    if (!body.interest) { customInput.focus(); return toast('관심 분야를 적어 주세요.'); }
-  }
+  const values = new FormData(e.target).getAll('interest').filter(x => x !== '없음');
+  const fields = values.map(x => x === '직접 입력' ? customInput.value.trim() : x);
+  if(fields.some(x => !x)) {customInput.focus(); return toast('관심 분야를 적어 주세요.');}
+  body.interest = [...new Set(fields)].join(' / ');
   const btn = e.target.querySelector('button[type=submit]');
   btn.disabled = true;
   try {
     await api('/api/me', body, 'PUT');
-    go('library');
+    go(first ? 'entrance' : 'library');
   } catch (err) {
     toast(err.message);
     btn.disabled = false;

@@ -206,7 +206,7 @@ def update_me(body, user):
         "gender": (body.get("gender") or "")[:10],
         "education": (body.get("education") or "")[:20],
         "major": (body.get("major") or "").strip()[:40],
-        "interest": interest[:30],
+        "interest": interest[:500],
         "contact": (body.get("contact") or "").strip()[:80],
     }
     missing = [k for k, label in (("age", "나이"), ("gender", "성별"), ("education", "학력"), ("major", "전공"))
@@ -375,7 +375,7 @@ def match(_body, user):
         oi = o.get("interest") or ""
         if my_interest and oi and my_interest == oi:
             score += 40
-        elif my_interest and oi and (my_interest in oi or oi in my_interest):
+        elif my_interest and oi and set(my_interest.split(" / ")) & set(oi.split(" / ")):
             score += 25
         if score > 0:
             candidates.append({"user": _card(o), "score": round(min(score, 100)), "common": common[:6]})

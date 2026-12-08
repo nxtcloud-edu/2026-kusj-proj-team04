@@ -45,7 +45,7 @@ npm install
 npm run build
 ```
 
-`frontend/dist/` 폴더가 만들어집니다. 그 안의 HTML 8개, `bundle/`, `assets/` 를 그대로 올리면 됩니다.
+`frontend/dist/` 폴더가 만들어집니다. 그 안의 HTML 9개, `bundle/`, `assets/` 를 그대로 올리면 됩니다.
 
 ### (선택) 호담 AI 요약에 Gemini 쓰기
 
