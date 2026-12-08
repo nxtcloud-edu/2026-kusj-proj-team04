@@ -1,7 +1,9 @@
 /* 모든 화면이 함께 쓰는 도우미: API 호출, 로그인 토큰, 상단 메뉴, 토스트, 작성 알림 */
 import './style.css';
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
+// VITE_API_URL 이 비어 있으면 서버 없이 브라우저 안에서 동작한다 (src/local/, 데이터는 localStorage).
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export const LOCAL_MODE = !API_URL;
 const TOKEN_KEY = 'kyunghum-token';
 let memoryToken = null;
 
@@ -31,18 +33,25 @@ export async function api(path, body, method) {
   const headers = {'Content-Type': 'application/json'};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  let res;
-  try {
-    res = await fetch(API_URL + path, {
-      method: method || (body === undefined ? 'GET' : 'POST'),
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch (_) {
-    throw new Error('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+  const verb = method || (body === undefined ? 'GET' : 'POST');
+  let res, data = {};
+  if (LOCAL_MODE) {
+    const {handle} = await import('./local/server.js');
+    const out = await handle(verb, path, body === undefined ? {} : JSON.parse(JSON.stringify(body)), token);
+    res = {status: out.status, ok: out.status < 400};
+    data = out.data;
+  } else {
+    try {
+      res = await fetch(API_URL + path, {
+        method: verb,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch (_) {
+      throw new Error('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    }
+    try { data = await res.json(); } catch (_) { /* 빈 응답 */ }
   }
-  let data = {};
-  try { data = await res.json(); } catch (_) { /* 빈 응답 */ }
   if (res.status === 401 && path !== '/api/login') {
     setToken(null);
     flash('다시 로그인해 주세요.');
@@ -116,7 +125,7 @@ function startReminder(me) {
   let last = me.reminder || null;
   const apply = (notify) => {
     bell.classList.toggle('on', !!last);
-    bell.title = last ? last.text : '오늘 일기를 썼어요!';
+    bell.title = last ? last.text : (me.progress ? '오늘 일기를 썼어요!' : '작성 기간을 정하면 알림을 보내 드려요.');
     if (last && notify && 'Notification' in window && Notification.permission === 'granted') {
       const key = 'hodam-notified-' + new Date().toDateString() + '-' + last.level;
       let seen = false;

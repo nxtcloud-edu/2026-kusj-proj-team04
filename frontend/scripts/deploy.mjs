@@ -1,4 +1,4 @@
-// npm run deploy — dist/ 를 S3 버킷에 올린다.
+// npm run deploy — dist/ 를 S3 버킷에 올린다. (직접 aws s3 cp dist s3://<버킷> --recursive 해도 됩니다)
 // 사용법: S3_BUCKET=<버킷 이름> npm run deploy   (PowerShell: $env:S3_BUCKET="<버킷>"; npm run deploy)
 // 미리 AWS CLI 설치와 `aws configure` 로그인이 되어 있어야 합니다.
 import { execSync } from 'node:child_process';
@@ -21,6 +21,6 @@ if (pointsLocal && !process.env.ALLOW_LOCAL_API) {
 }
 const run = cmd => { console.log('>', cmd); execSync(cmd, { stdio: 'inherit' }); };
 // 해시가 붙은 JS/CSS·이미지는 오래 캐시, HTML은 항상 새로 받도록
-run(`aws s3 sync dist s3://${bucket} --delete --exclude "*.html" --cache-control "public, max-age=604800"`);
-run(`aws s3 sync dist s3://${bucket} --exclude "*" --include "*.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"`);
+run(`aws s3 cp dist s3://${bucket} --recursive --exclude "*.html" --cache-control "public, max-age=604800"`);
+run(`aws s3 cp dist s3://${bucket} --recursive --exclude "*" --include "*.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"`);
 console.log(`\n배포 완료: http://${bucket}.s3-website.<리전>.amazonaws.com`);
