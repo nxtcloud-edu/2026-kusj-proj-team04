@@ -3,7 +3,7 @@
  * - 방향키/WASD: 이동, Space/Enter: 가까운 곳 들어가기
  * - 바닥 클릭/터치: 그 지점으로 걸어감, 장소 클릭: 그 앞까지 걸어가서 들어감
  */
-export function initWalk(map) {
+export function initWalk(map, options = {}) {
   const W = 1440, H = 960;
   const player = document.getElementById('player');
   const tip = document.getElementById('spot-tip');
@@ -11,14 +11,14 @@ export function initWalk(map) {
   const FOOT = {w: 24, h: 14};     // 발밑 충돌 상자 반폭/높이
 
   // 지나갈 수 없는 곳 (가구)
-  const SOLID = [
+  const SOLID = options.solids || [
     [110, 390, 330, 700], [350, 390, 570, 700],       // 왼쪽 책장
     [870, 390, 1090, 700], [1110, 390, 1330, 700],    // 오른쪽 책장
     [640, 630, 805, 690],                             // 책상 (다리 쪽)
     [110, 745, 330, 960], [1110, 745, 1330, 960],     // 아래 책장
     [35, 820, 120, 960], [1320, 820, 1410, 960],      // 화분
   ];
-  const wallY = x => (x > 1150 && x < 1320) ? 225 : 305; // 벽 (계단 쪽은 조금 더 안쪽까지)
+  const wallY = options.wallY || (x => (x > 1150 && x < 1320) ? 225 : 305); // 벽 (계단 쪽은 조금 더 안쪽까지)
 
   const rectOf = s => s.split(',').map(Number);
   const spots = [...map.querySelectorAll('.spot')].map(el => {
@@ -33,9 +33,10 @@ export function initWalk(map) {
   });
 
   // 위치 기억 (같은 탭 안에서만)
-  let pos = {x: 720, y: 900};
+  const storageKey = options.storageKey || 'hodam-pos';
+  let pos = options.start || {x: 720, y: 900};
   try {
-    const saved = JSON.parse(sessionStorage.getItem('hodam-pos') || 'null');
+    const saved = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
     if (saved && free(saved.x, saved.y)) pos = saved;
   } catch (_) { /* 저장소 사용 불가 */ }
 
@@ -70,7 +71,7 @@ export function initWalk(map) {
     if (near) {
       near.el.classList.add('near');
       tip.hidden = false;
-      tip.textContent = near.label + ' (Space)';
+      tip.textContent = near.label + ' (Enter / Space)';
       const cx = Math.min(Math.max((near.r[0] + near.r[2]) / 2, 200), W - 200);
       tip.style.left = (cx / W * 100) + '%';
       tip.style.top = (Math.max(near.r[1], 60) / H * 100) + '%';
@@ -81,7 +82,7 @@ export function initWalk(map) {
 
   function enter(spot) {
     if (!spot) return;
-    try { sessionStorage.setItem('hodam-pos', JSON.stringify(pos)); } catch (_) { /* 무시 */ }
+    try { sessionStorage.setItem(storageKey, JSON.stringify(pos)); } catch (_) { /* 무시 */ }
     player.src = player.src.replace(/hodam_\w+\.png/, 'hodam_wave.png');
     setTimeout(() => { location.href = spot.href; }, 180);
   }

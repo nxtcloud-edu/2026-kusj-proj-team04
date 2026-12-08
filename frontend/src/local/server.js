@@ -37,12 +37,23 @@ const diffDays = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse
 let memoryDb = null;
 function load() {
   if (memoryDb) return memoryDb;
-  try { memoryDb = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (_) { memoryDb = null; }
+  let raw;
+  try { raw = localStorage.getItem(DB_KEY); }
+  catch (_) { throw new HttpError(503, '브라우저 저장소에 접근할 수 없어요. 사이트 데이터 허용 설정을 확인해 주세요.'); }
+  try { memoryDb = raw === null ? null : JSON.parse(raw); }
+  catch (_) { throw new HttpError(503, '저장된 데이터를 읽지 못했어요. 기존 데이터를 보호하기 위해 초기화하지 않았어요.'); }
+  if (raw !== null && (!memoryDb || typeof memoryDb.users !== 'object' || !memoryDb.users || !memoryDb.entries || !memoryDb.portfolios || !Array.isArray(memoryDb.matches))) {
+    memoryDb = null;
+    throw new HttpError(503, '저장된 데이터 형식을 확인해야 해요. 기존 데이터를 보호하기 위해 초기화하지 않았어요.');
+  }
   if (!memoryDb) { memoryDb = {users: {}, entries: {}, portfolios: {}, matches: []}; seed(memoryDb); save(); }
   return memoryDb;
 }
 function save() {
-  try { localStorage.setItem(DB_KEY, JSON.stringify(memoryDb)); } catch (_) { /* 저장소가 가득 찼거나 막힘 */ }
+  try { localStorage.setItem(DB_KEY, JSON.stringify(memoryDb)); } catch (_) {
+    memoryDb = null;
+    throw new HttpError(507, '브라우저에 저장하지 못했어요. 저장 공간과 사이트 데이터 허용 설정을 확인한 뒤 다시 시도해 주세요.');
+  }
 }
 const db = () => load();
 const entriesOf = u => Object.values(db().entries[u] || {}).sort((a, b) => a.entry_date.localeCompare(b.entry_date));
@@ -173,7 +184,8 @@ function signup(body) {
 function login(body) {
   const username = str(body.username).trim();
   const user = db().users[username];
-  if (!user || !checkPassword(str(body.password), user.password_hash)) throw new HttpError(401, '아이디 또는 비밀번호가 맞지 않아요.');
+  if (!user) throw new HttpError(401, '이 브라우저와 주소에 등록된 계정이 없어요. 가입한 브라우저와 주소(localhost / 127.0.0.1 포함)가 같은지 확인해 주세요.');
+  if (!checkPassword(str(body.password), user.password_hash)) throw new HttpError(401, '비밀번호가 맞지 않아요. 대소문자와 입력 내용을 확인해 주세요.');
   return {token: makeToken(username)};
 }
 
@@ -201,7 +213,7 @@ function updateMe(body, user) {
     gender: str(body.gender).slice(0, 10),
     education: str(body.education).slice(0, 20),
     major: str(body.major).trim().slice(0, 40),
-    interest: interest.slice(0, 30),
+    interest: interest.slice(0, 500),
     contact: str(body.contact).trim().slice(0, 80),
   };
   if (['age', 'gender', 'education', 'major'].some(k => !fields[k])) throw new HttpError(400, '필수 항목을 입력해 주세요.');
@@ -346,7 +358,7 @@ function match(_b, user) {
     let score = union.size ? common.length / union.size * 60 : 0;
     const oi = o.interest || '';
     if (myInterest && oi && myInterest === oi) score += 40;
-    else if (myInterest && oi && (myInterest.includes(oi) || oi.includes(myInterest))) score += 25;
+    else if (myInterest && oi && myInterest.split(' / ').some(x => oi.split(' / ').includes(x))) score += 25;
     if (score > 0) candidates.push({user: card(o), score: Math.round(Math.min(score, 100)), common: common.slice(0, 6)});
   }
   candidates.sort((a, b) => b.score - a.score);
@@ -411,6 +423,8 @@ const ROUTES = [
 /* fetch 대신 쓰는 함수: {status, data} 를 돌려준다 */
 export async function handle(method, path, body, token) {
   try {
+    // 다른 탭의 계정 변경을 반영한다.
+    memoryDb = null;
     for (const [m, re, fn, auth] of ROUTES) {
       const hit = path.match(re);
       if (m !== method || !hit) continue;
@@ -421,7 +435,7 @@ export async function handle(method, path, body, token) {
         if (!user) throw new HttpError(401, '로그인이 필요해요.');
       }
       const data = await fn(body && typeof body === 'object' ? body : {}, user, ...hit.slice(1));
-      save();
+      if (method !== 'GET' && path !== '/api/login') save();
       return {status: 200, data: JSON.parse(JSON.stringify(data))};
     }
     throw new HttpError(404, '없는 주소예요.');

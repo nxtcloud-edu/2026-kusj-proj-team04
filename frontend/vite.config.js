@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const pages = ['index', 'setup', 'library', 'shelf', 'write', 'portfolio', 'book', 'match'];
+const pages = ['index', 'entrance', 'setup', 'library', 'shelf', 'write', 'portfolio', 'book', 'match'];
 
 export default defineConfig(() => {
   return {

@@ -27,7 +27,7 @@ const spots = [
 
 app.innerHTML = `
 <div class="container">
-  <div id="flash"></div>
+  <div id="flash"></div><a class="btn secondary" href="${link('entrance')}" style="margin-bottom:12px">← 앞마당으로</a>
   ${reminder ? `<div class="reminder ${reminder.level}">
     <img src="${asset('character/hodam_sleep.png')}" alt="">
     <div style="flex:1"><b>작성 알림</b><br>${esc(reminder.text)}</div>

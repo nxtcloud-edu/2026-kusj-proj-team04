@@ -1,10 +1,10 @@
-import {REQ, api, asset, getToken, go, setToken, showFlash} from '../common.js';
+import {REQ, LOCAL_MODE, api, asset, getToken, go, setToken, showFlash} from '../common.js';
 
 const app = document.getElementById('app');
 
 if (getToken()) {
   // 이미 로그인했다면 바로 로비(또는 기본 정보 입력)로
-  api('/api/me').then(me => go(me.user.period_days ? 'library' : 'setup')).catch(() => setToken(null));
+  api('/api/me').then(me => go(me.user.period_days ? 'entrance' : 'setup')).catch(() => setToken(null));
 }
 
 app.innerHTML = `
@@ -21,7 +21,8 @@ app.innerHTML = `
           <p style="margin:0">안녕하세요! 저는 이 도서관 사서 호담이에요. 하루하루의 기록을 모아 <b>책 모양 포트폴리오</b>로 엮어 드릴게요.</p>
         </div>
       </div>
-      <div id="msg"></div>
+      ${LOCAL_MODE ? '<p class="hint">현재 브라우저 저장 모드예요. 가입한 브라우저와 같은 사이트 주소에서 로그인해 주세요. localhost와 127.0.0.1의 계정은 별도로 저장돼요.</p>' : ''}
+      <div id="msg" role="alert"></div>
       <div class="tabs mt" role="tablist">
         <button type="button" class="on" data-tab="login">도서관 출입</button>
         <button type="button" data-tab="signup">회원증 만들기</button>
@@ -61,7 +62,7 @@ document.querySelectorAll('form[data-panel]').forEach(form => form.addEventListe
     const {token} = await api(form.dataset.panel === 'login' ? '/api/login' : '/api/signup', body);
     setToken(token);
     const me = await api('/api/me');
-    go(me.user.period_days ? 'library' : 'setup');
+    go(me.user.period_days ? 'entrance' : 'setup');
   } catch (err) {
     document.getElementById('msg').innerHTML = `<div class="flash mt">${err.message}</div>`;
     btn.disabled = false;

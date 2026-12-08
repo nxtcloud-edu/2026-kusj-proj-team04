@@ -162,8 +162,9 @@ export function fallbackAnalysis(profile, content, followups) {
   const interest = profile.interest || '';
   const fields = detectFields(text);
   let achieveSents = sents.filter(s => ACHIEVE_WORDS.some(w => s.includes(w)));
-  if (interest && FIELDS[interest]) {
-    const related = achieveSents.filter(s => FIELDS[interest].some(w => s.toLowerCase().includes(w.toLowerCase())));
+  const interestWords = interest.split(' / ').flatMap(x => FIELDS[x] || []);
+  if (interestWords.length) {
+    const related = achieveSents.filter(s => interestWords.some(w => s.toLowerCase().includes(w.toLowerCase())));
     achieveSents = [...related, ...achieveSents.filter(s => !related.includes(s))];
   }
   const achieved = achieveSents.length > 0;
@@ -182,7 +183,8 @@ export function fallbackAnalysis(profile, content, followups) {
   if (summary.length > 160) summary = summary.slice(0, 160) + '…';
   if (interest) summary = `[${interest} 관점] ` + summary;
 
-  const recs = DEFAULT_RECOMMENDATIONS[interest] || DEFAULT_RECOMMENDATIONS[fields[0] || ''] || DEFAULT_RECOMMENDATIONS[''];
+  const selectedRecs = interest.split(' / ').flatMap(x => DEFAULT_RECOMMENDATIONS[x] || []);
+  const recs = selectedRecs.length ? [...new Set(selectedRecs)].slice(0, 3) : (DEFAULT_RECOMMENDATIONS[fields[0] || ''] || DEFAULT_RECOMMENDATIONS['']);
 
   const followupQs = [];
   if (content.length < 120) followupQs.push('오늘 한 일을 조금 더 자세히 알려 줄래요? 무엇을, 왜 했나요?');
