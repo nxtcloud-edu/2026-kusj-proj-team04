@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}도서관 로비{% endblock %}
+{% block body %}
+<main class="scene hall">
+  <div class="container">
+    {% with messages = get_flashed_messages() %}{% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+
+    {% if reminder %}
+    <div class="reminder {{ reminder.level }}">
+      <img src="{{ url_for('static', filename='assets/character/hodam_sleep.png') }}" alt="">
+      <div style="flex:1"><b>작성 알림</b><br>{{ reminder.text }}</div>
+      <a class="btn" href="{{ url_for('shelf') }}">책 꺼내기</a>
+    </div>
+    {% endif %}
+
+    <div class="lobby">
+      <section class="dialog">
+        {% set pose = 'cheer' if prog.complete else ('read' if prog.wrote_today else 'wave') %}
+        <div class="hodam">
+          <img class="char" src="{{ url_for('static', filename='assets/character/hodam_' ~ pose ~ '.png') }}" alt="호담">
+          <div class="bubble">
+            <span class="name">호담</span>
+            <p style="margin:0">
+              {% if prog.complete and not prog.final_id %}
+                축하해요, {{ user.nickname }}님! 작성 기간을 모두 채웠어요. 이제 <b>책 모양 포트폴리오</b>를 엮을 수 있어요!
+              {% elif prog.complete %}
+                {{ user.nickname }}님의 포트폴리오가 완성됐어요. 대출증도 출력해 보세요!
+              {% elif prog.wrote_today %}
+                오늘 일기 잘 읽었어요! 내일도 책장에서 만나요.
+              {% else %}
+                어서 와요, {{ user.nickname }}님. 오늘은 어떤 하루였나요? 책장에서 책 한 권 꺼내 볼까요?
+              {% endif %}
+            </p>
+            <img class="next" src="{{ url_for('static', filename='assets/ui/arrow_next.png') }}" alt="">
+          </div>
+        </div>
+
+        <h2 class="mt">나의 독서 기록</h2>
+        <div class="progress" aria-label="작성 진행률 {{ prog.percent }}%"><div class="fill" style="width: calc((100% - 16px) * {{ prog.percent / 100 }})"></div></div>
+        <div class="stat-row mt">
+          <div class="stat"><b>{{ prog.written }}</b>권 작성</div>
+          <div class="stat"><b>{{ prog.period }}</b>일 기간</div>
+          <div class="stat"><b>{{ prog.percent }}%</b>진행</div>
+          <div class="stat"><b>D-{{ prog.remaining_days }}</b>{{ prog.end }}</div>
+        </div>
+        <p class="muted" style="margin:8px 0 0">관심 분야: <b>{{ user.interest or '아직 없음 (일기를 쓰면 추천해 드려요)' }}</b>
+          {% if not ai_enabled %}<span class="badge" title="ANTHROPIC_API_KEY가 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>{% endif %}</p>
+
+        <div class="btn-row mt">
+          <a class="btn" href="{{ url_for('shelf') }}"><img src="{{ url_for('static', filename='assets/icons/32/icon_pencil.png') }}" alt="">{{ '오늘 일기 다시 보기' if prog.wrote_today else '오늘 일기 쓰기' }}</a>
+          {% if prog.complete %}
+            {% if prog.final_id %}
+              <a class="btn sage" href="{{ url_for('portfolio_view', pid=prog.final_id) }}">포트폴리오 보기</a>
+            {% else %}
+              <button class="btn sage" id="make-final" type="button">포트폴리오 엮기</button>
+            {% endif %}
+          {% endif %}
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="menu-tiles">
+          <a href="{{ url_for('shelf') }}"><img src="{{ url_for('static', filename='assets/icons/icon_bookshelf.png') }}" alt="">책장<small>일기 쓰기·다시 읽기</small></a>
+          <a href="{{ url_for('portfolio_list') }}"><img src="{{ url_for('static', filename='assets/icons/icon_book.png') }}" alt="">포트폴리오<small>책 · 대출증</small></a>
+          <a href="{{ url_for('match') }}"><img src="{{ url_for('static', filename='assets/icons/icon_people.png') }}" alt="">관심사 매칭<small>함께할 팀원 찾기</small></a>
+          <a href="{{ url_for('setup') }}"><img src="{{ url_for('static', filename='assets/icons/icon_tag.png') }}" alt="">내 정보<small>관심 분야 바꾸기</small></a>
+        </div>
+        <h3 class="mt">최근에 쓴 책</h3>
+        {% if recent %}
+        <ul class="recent">
+          {% for e in recent %}
+          <li><a href="{{ url_for('write', date=e.entry_date) }}">
+            <span class="d">{{ e.entry_date[5:] }}</span>
+            <span>{{ e.title or (e.analysis.headline if e.analysis else '') or e.content[:24] }}</span>
+          </a></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted">아직 쓴 책이 없어요. 첫 권을 꺼내 볼까요?</p>
+        {% endif %}
+        <p class="hint mt">📜 책을 꾸준히 쓰다 보면 책장 사이에 무언가 숨어 있을지도…</p>
+      </aside>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  const mk = document.getElementById('make-final');
+  if (mk) mk.addEventListener('click', () => makeFinalPortfolio(mk));
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}관심사 매칭{% endblock %}
+{% block body %}
+<main class="scene hall">
+  <div class="container">
+    <section class="window">
+      <div class="hodam">
+        <img class="char" src="{{ url_for('static', filename='assets/character/hodam_wave.png') }}" alt="">
+        <div class="bubble">
+          <span class="name">호담</span>
+          <p style="margin:0">관심 분야와 일기 키워드가 비슷한 이용자를 모았어요. 함께 프로젝트를 해 보고 싶다면 <b>열람 신청</b>을 보내 보세요! 상대가 수락하면 서로의 연락처가 공개돼요.</p>
+        </div>
+      </div>
+      {% if not user.contact %}<p class="flash mt">연락처가 비어 있어요. <a href="{{ url_for('setup') }}">내 정보</a>에서 입력해 두면 매칭 후 상대가 연락할 수 있어요.</p>{% endif %}
+
+      {% if received %}
+      <h2 class="mt">받은 신청</h2>
+      <div class="match-list">
+        {% for r in received %}
+        <div class="match-card" data-req="{{ r.id }}">
+          <h3>{{ r.nickname }}</h3>
+          <p class="muted" style="margin:0">{{ r.major or '-' }} · {{ r.interest or '관심 분야 탐색 중' }}</p>
+          {% if r.message %}<p>“{{ r.message }}”</p>{% endif %}
+          {% if r.status == 'pending' %}
+            <div class="btn-row"><button class="btn sage" data-act="accepted">수락</button><button class="btn secondary" data-act="declined">거절</button></div>
+          {% elif r.status == 'accepted' %}
+            <p>✅ 수락함 · 연락처: <b>{{ r.contact or '(미입력)' }}</b></p>
+          {% else %}<p class="muted">거절함</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if accepted_sent %}
+      <h2 class="mt">성사된 매칭</h2>
+      <div class="match-list">
+        {% for r in accepted_sent %}
+        <div class="match-card"><h3>{{ r.nickname }}</h3><p class="muted" style="margin:0">{{ r.interest or '-' }}</p><p>연락처: <b>{{ r.contact or '(미입력)' }}</b></p></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <h2 class="mt">나와 비슷한 이용자</h2>
+      {% if candidates %}
+      <div class="match-list">
+        {% for c in candidates %}
+        <div class="match-card">
+          <span class="score">{{ c.score }}%</span>
+          <h3>{{ c.user.nickname }}</h3>
+          <p class="muted" style="margin:0">{{ c.user.major or '-' }} · {{ c.user.education or '-' }}</p>
+          <p style="margin:4px 0">관심 분야: <b>{{ c.user.interest or '탐색 중' }}</b></p>
+          {% if c.common %}<ul class="chips">{% for k in c.common %}<li>{{ k }}</li>{% endfor %}</ul>{% endif %}
+          {% set s = sent.get(c.user.id) %}
+          {% if s %}
+            <p class="muted">{{ {'pending': '⏳ 신청 보냄', 'accepted': '✅ 매칭 성사!', 'declined': '다음 기회에…'}[s.status] }}</p>
+          {% else %}
+            <button class="btn" data-to="{{ c.user.id }}" data-name="{{ c.user.nickname }}">열람 신청</button>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="muted">아직 비슷한 이용자가 없어요. 관심 분야를 정하거나 일기를 더 쓰면 매칭 확률이 올라가요.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('button[data-to]').forEach(b => b.addEventListener('click', async () => {
+    const message = prompt(`${b.dataset.name}님에게 보낼 한마디 (선택)`, '같이 프로젝트 해 보실래요?');
+    if (message === null) return;
+    try { await api(`/api/match/${b.dataset.to}`, {message}); b.outerHTML = '<p class="muted">⏳ 신청 보냄</p>'; toast('신청을 보냈어요!'); }
+    catch (e) { toast(e.message); }
+  }));
+  document.querySelectorAll('[data-req] button[data-act]').forEach(b => b.addEventListener('click', async () => {
+    const card = b.closest('[data-req]');
+    try { await api(`/api/match/respond/${card.dataset.req}`, {action: b.dataset.act}); location.reload(); }
+    catch (e) { toast(e.message); }
+  }));
+</script>
+{% endblock %}

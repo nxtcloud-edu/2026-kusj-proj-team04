@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}포트폴리오 서가{% endblock %}
+{% block body %}
+<main class="scene hall">
+  <div class="container">
+    <section class="window">
+      <div class="hodam">
+        <img class="char" src="{{ url_for('static', filename='assets/character/hodam_' ~ ('cheer' if prog.complete else 'read') ~ '.png') }}" alt="">
+        <div class="bubble">
+          <span class="name">호담</span>
+          <p style="margin:0">
+            {% if prog.complete and not prog.final_id %}작성 기간이 끝났어요! 지금까지의 기록을 한 권의 책으로 엮어 드릴게요.
+            {% elif prog.complete %}완성된 포트폴리오를 펼쳐 보고, 도서 대출증으로 출력해 보세요.
+            {% else %}작성 기간({{ prog.written }}/{{ prog.period }}일)이 끝나면 최종 포트폴리오를 엮을 수 있어요. 책장 속 쪽지를 찾으면 <b>중간 결과물</b>도 받을 수 있답니다.{% endif %}
+          </p>
+        </div>
+      </div>
+      <div class="progress mt"><div class="fill" style="width: calc((100% - 16px) * {{ prog.percent / 100 }})"></div></div>
+      {% if prog.complete and not prog.final_id %}
+        <div class="btn-row mt"><button class="btn sage" id="make-final" type="button">📖 포트폴리오 엮기</button></div>
+      {% endif %}
+
+      <h2 class="mt">나의 포트폴리오 서가</h2>
+      {% if items %}
+      <div class="p-list">
+        {% for it in items %}
+        {% set cover = 'book_portfolio_' ~ (prog.period if it.kind == 'final' else 30) ~ 'd.png' %}
+        <a class="p-item" href="{{ url_for('portfolio_view', pid=it.id) }}">
+          <img src="{{ url_for('static', filename='assets/objects/' ~ cover) }}" alt="">
+          <span class="t">{{ it.data.title or '포트폴리오' }}</span>
+          <span class="muted">{{ '최종본' if it.kind == 'final' else '📜 중간 결과물' }} · {{ it.entry_count }}편 · {{ it.range_start[5:] }}~{{ it.range_end[5:] }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="muted">아직 엮인 책이 없어요.</p>
+      {% endif %}
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+  const mk = document.getElementById('make-final');
+  if (mk) mk.addEventListener('click', () => makeFinalPortfolio(mk));
+</script>
+{% endblock %}
