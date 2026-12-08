@@ -94,93 +94,35 @@ This repository is for the Korea University Sejong AI Team Project - Team 04.
 
 ---
 
-## 🛠️ 구현 및 실행 방법
+## ⚠️ 한계 및 버그
 
-두 가지 방식으로 배포할 수 있습니다.
+### 한계
 
-| 방식 | 구성 | 안내 |
-| --- | --- | --- |
-| **AWS S3 정적 배포 (권장)** | `frontend/` 를 `npm run build` → `aws s3 cp dist s3://<버킷> --recursive`. 서버 없이 브라우저에서 동작 (선택: Lambda 백엔드 `backend/`, `template.yaml`) | **[DEPLOY_AWS.md](DEPLOY_AWS.md)** |
-| 단일 서버 | Python(Flask) + SQLite (`app.py`, `templates/`, `static/`) | 아래 "서버에서 실행" |
-
-Flask 버전은 별도 DB 서버 없이 `data/library.db` 파일 하나에 저장합니다.
-
-### 구현된 기능
-
-| README 기능 | 구현 위치 |
+| 항목 | 내용 |
 | --- | --- |
-| 작성 기간 설정 (30/50/100일) | 회원가입 직후 `내 정보` 화면 (`/setup`) — 기간별 책 표지 중 선택 |
-| 작성자 기본 정보 (나이·성별·학력·전공·관심 분야 / 없음) | `/setup` |
-| 책장에서 책 꺼내 일기 쓰기 | 로비에서 호담이를 움직여 책장으로 가거나 `/shelf` 책장의 빈칸(날짜)을 누르면 책이 빠져나오며 펼친 일기장(`/write`)으로 이동 |
-| AI 하루 요약 (성과 → "오늘은 ~ 해냄!", 없으면 질문·활동 추천) | 일기 저장 시 챗봇 **호담**이 요약 (`ai.py`) |
-| 추가 질문 | 포트폴리오 재료가 부족하면 요약 아래에 추가 질문 → 답하면 요약을 다시 생성 |
-| 포트폴리오 생성 (책 모양) | 작성 기간을 채우면 `포트폴리오 엮기` → 책 모양 포트폴리오 + **도서 대출증** 출력(인쇄/PDF) |
-| 관심 분야 추천 | 관심 분야가 '없음'이면 일기를 보고 분야 추천 → 버튼 한 번으로 관심 분야 등록 |
-| 관심사 매칭 | `/match` — 관심 분야·일기 키워드 유사도로 이용자 추천, 신청/수락 시 연락처 공개 |
-| 작성 독촉 알림 | 상단 🔔 + 로비 배너(놓친 일수에 따라 단계별 문구), 브라우저 알림 허용 시 푸시 알림 |
-| 이스터에그 📜 | 일기 7편마다 책장 사이에 쪽지가 숨음 → 클릭 시 그 기간의 **중간 포트폴리오** 생성 |
+| 데이터 저장 위치 | 기본 배포(S3 정적 사이트)에서는 일기·포트폴리오가 사용자 **브라우저의 localStorage**에만 저장됩니다. 다른 기기·브라우저에서는 볼 수 없고, 브라우저 데이터를 지우면 함께 사라집니다. |
+| 관심사 매칭 | 서버가 없어서 **같은 브라우저에 있는 계정끼리만** 매칭 후보로 보입니다. 실제 사용자끼리 매칭하려면 Lambda 백엔드(`backend/`, `template.yaml`)를 함께 배포해야 합니다. |
+| 로그인 보안 | 브라우저 단독 모드의 로그인은 화면 흐름용입니다. 같은 브라우저를 쓰는 사람이라면 저장된 데이터를 직접 열어 볼 수 있어, 실제 인증 수준의 보안은 아닙니다. |
+| Gemini API 키 노출 | AI 요약을 위해 `VITE_GEMINI_API_KEY`를 넣으면 키가 빌드된 JS에 포함되어 누구나 볼 수 있습니다. Google Cloud 콘솔에서 사이트 주소(HTTP 리퍼러)로 사용을 제한해야 합니다. |
+| 기본 요약 품질 | Gemini 키가 없거나 호출에 실패하면 키워드 규칙 기반 요약으로 바뀝니다. 문장을 그대로 잘라 쓰기 때문에 요약·추천의 질이 AI보다 낮고, 한국어 일기 위주로 동작합니다. |
+| 저장 용량 | localStorage는 브라우저당 약 5MB입니다. 100일 기간에 긴 일기와 포트폴리오를 많이 쌓으면 한도에 닿을 수 있습니다. |
+| 작성 알림 | 🔔 알림은 사이트가 열려 있을 때만 동작합니다. 서버 푸시가 없어 사이트를 닫은 상태에서는 알림이 오지 않습니다. |
+| HTTPS | S3 정적 웹사이트 주소는 HTTP만 지원합니다. HTTPS·사용자 도메인이 필요하면 CloudFront를 앞에 두어야 합니다. |
+| 시간 기준 | 날짜와 작성 독촉 시간은 **한국 시간(KST)** 기준으로 계산합니다. |
 
-AI 요약은 **Google Gemini API**(기본 `gemini-3.6-flash`)를 사용합니다. `GEMINI_API_KEY`가 없거나 호출이 실패하면
-**규칙 기반 기본 요약**으로 자동 전환되어, 키 없이도 모든 흐름을 시연할 수 있습니다.
+### 알려진 버그
 
-### 서버에서 실행 (Linux)
-
-```bash
-git clone https://github.com/nxtcloud-edu/2026-kusj-proj-team04.git
-cd 2026-kusj-proj-team04
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # GEMINI_API_KEY 입력 (선택)
-python seed_demo.py           # (선택) 시연용 계정 생성: demo / demo1234, friend / demo1234
-gunicorn -w 2 -b 0.0.0.0:8000 --timeout 180 app:app
-```
-
-브라우저에서 `http://<서버 IP>:8000` 으로 접속합니다. (방화벽/보안 그룹에서 8000 포트를 열어 주세요)
-
-### Docker로 실행
-
-```bash
-docker build -t kyunghum-library .
-docker run -d -p 8000:8000 --env-file .env -v $(pwd)/data:/app/data --name library kyunghum-library
-```
-
-### 로컬(Windows)에서 실행
-
-```powershell
-python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python app.py
-```
-
-### 시연 팁
-
-- 로비(도서관)에서는 **방향키/WASD**로 호담이를 움직이고 **Space/Enter**로 책장·책상·게시판·2층 계단에 들어갑니다. 바닥이나 장소를 클릭(터치)해도 걸어가고, 모바일에서는 방향 패드가 나타납니다.
-
-- `python seed_demo.py` 로 만든 **demo** 계정은 30일 중 29일을 작성한 상태입니다.
-  - 책장에 숨은 📜 쪽지 → 중간 포트폴리오
-  - 오늘 일기 1편을 쓰면 기간 완료 → 로비에서 `포트폴리오 엮기` → 책 + 대출증
-  - 매칭 화면에 friend 계정의 신청이 와 있습니다.
-- 지난 날짜의 빈칸도 눌러서 밀린 일기를 쓸 수 있습니다 (작성 기간 안, 오늘 이전).
-
-### 프로젝트 구조
-
-```
-app.py            Flask 라우트 (인증, 책장, 일기, 포트폴리오, 매칭, 알림)
-ai.py             챗봇 호담: Gemini 구조화(JSON) 출력 + 규칙 기반 대체 분석
-db.py             SQLite 스키마/연결
-seed_demo.py      시연용 데이터
-templates/        Jinja 화면 (로비, 책장, 일기장, 포트폴리오, 매칭 …)
-static/assets/    픽셀 아트 이미지 (배경, 호담, 책등, 대출 카드, 아이콘, 9-slice UI)
-static/css, js/   스타일과 화면 스크립트
-```
-
-### 환경 변수 (`.env`)
-
-| 이름 | 설명 | 기본값 |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | Gemini API 키, [Google AI Studio](https://aistudio.google.com/apikey)에서 발급 (없으면 기본 요약 모드) | — |
-| `GEMINI_MODEL` | 사용할 Gemini 모델 | `gemini-3.6-flash` |
-| `SECRET_KEY` | 세션 키 (없으면 `data/secret_key` 자동 생성) | — |
-| `PORT` | `python app.py` 실행 시 포트 | `8000` |
-| `NOTE_EVERY` | 이스터에그 쪽지가 나타나는 일기 간격 | `7` |
-| `DATABASE_PATH` | SQLite 파일 경로 | `data/library.db` |
+- **저장 공간이 가득 차면 조용히 저장 실패**
+  - localStorage 용량을 넘으면 저장이 실패합니다.
+  - 그런데 오류 안내가 없어서, 새로고침하면 방금 쓴 내용이 사라질 수 있습니다.
+- **여러 탭에서 동시에 사용하면 데이터 덮어쓰기**
+  - 두 탭에서 각각 일기를 저장하면, 나중에 저장한 탭의 데이터가 앞의 변경을 덮어쓸 수 있습니다.
+- **재배포 시 이전 파일이 버킷에 남음**
+  - `aws s3 cp --recursive`는 지우지 않고 덮어쓰기만 합니다.
+  - 빌드할 때마다 이름이 바뀌는 예전 JS 파일이 버킷에 쌓입니다. 동작에는 문제가 없습니다.
+  - 정리하려면 `aws s3 sync dist s3://<버킷> --delete`를 사용합니다.
+- **Gemini 응답이 늦으면 대기 시간이 김**
+  - AI 호출은 최대 30초를 기다린 뒤 기본 요약으로 바뀝니다. 그동안 "호담이가 일기를 읽고 있어요…" 화면이 계속 보입니다.
+- **시연 계정이 브라우저마다 새로 생성됨**
+  - `demo`·`friend` 계정은 처음 접속한 시점 기준으로 만들어집니다.
+  - 브라우저마다 데이터가 따로이고, 날짜가 지나면 진행 상황(29/30일 등)도 달라집니다.
