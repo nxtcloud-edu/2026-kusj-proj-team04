@@ -96,7 +96,14 @@ This repository is for the Korea University Sejong AI Team Project - Team 04.
 
 ## 🛠️ 구현 및 실행 방법
 
-Python(Flask) + SQLite로 만든 웹 앱입니다. 별도 DB 서버 없이 `data/library.db` 파일 하나에 저장합니다.
+두 가지 방식으로 배포할 수 있습니다.
+
+| 방식 | 구성 | 안내 |
+| --- | --- | --- |
+| **AWS 서버리스 (권장)** | S3 정적 사이트(`frontend/`, `npm run build`) + Lambda·API Gateway·DynamoDB(`backend/`, `template.yaml`) | **[DEPLOY_AWS.md](DEPLOY_AWS.md)** |
+| 단일 서버 | Python(Flask) + SQLite (`app.py`, `templates/`, `static/`) | 아래 "서버에서 실행" |
+
+Flask 버전은 별도 DB 서버 없이 `data/library.db` 파일 하나에 저장합니다.
 
 ### 구현된 기능
 

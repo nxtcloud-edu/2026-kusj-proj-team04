@@ -1,0 +1,2 @@
+# Lambda에 함께 올라가는 패키지 (boto3는 Lambda 런타임에 기본 포함)
+google-genai>=1.30
