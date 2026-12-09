@@ -1,9 +1,8 @@
 /* 모든 화면이 함께 쓰는 도우미: API 호출, 로그인 토큰, 상단 메뉴, 토스트, 작성 알림 */
 import './style.css';
 
-// VITE_API_URL 이 비어 있으면 서버 없이 브라우저 안에서 동작한다 (src/local/, 데이터는 localStorage).
-const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
-export const LOCAL_MODE = !API_URL;
+// 별도 서버 없이 브라우저 안에서 동작한다 (src/local/server.js, 데이터는 localStorage).
+// AI 분석만 Lambda 로 보낸다 (src/local/ai.js).
 const TOKEN_KEY = 'kyunghum-token';
 let memoryToken = null;
 
@@ -30,35 +29,18 @@ export const link = (page, params) => `/${page}.html${params ? '?' + new URLSear
 export const param = name => new URLSearchParams(location.search).get(name);
 
 export async function api(path, body, method) {
-  const headers = {'Content-Type': 'application/json'};
   const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
   const verb = method || (body === undefined ? 'GET' : 'POST');
-  let res, data = {};
-  if (LOCAL_MODE) {
-    const {handle} = await import('./local/server.js');
-    const out = await handle(verb, path, body === undefined ? {} : JSON.parse(JSON.stringify(body)), token);
-    res = {status: out.status, ok: out.status < 400};
-    data = out.data;
-  } else {
-    try {
-      res = await fetch(API_URL + path, {
-        method: verb,
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-    } catch (_) {
-      throw new Error('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
-    }
-    try { data = await res.json(); } catch (_) { /* 빈 응답 */ }
-  }
+  const {handle} = await import('./local/server.js');
+  const res = await handle(verb, path, body === undefined ? {} : JSON.parse(JSON.stringify(body)), token);
+  const data = res.data || {};
   if (res.status === 401 && path !== '/api/login') {
     setToken(null);
     flash('다시 로그인해 주세요.');
     go('index');
     throw new Error(data.error || '로그인이 필요해요.');
   }
-  if (!res.ok) throw new Error(data.error || `요청에 실패했어요 (${res.status})`);
+  if (res.status >= 400) throw new Error(data.error || `요청에 실패했어요 (${res.status})`);
   return data;
 }
 

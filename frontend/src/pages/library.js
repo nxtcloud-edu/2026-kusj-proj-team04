@@ -62,7 +62,7 @@ app.innerHTML = `
         <div class="stat"><b>D-${prog.remaining_days}</b>${prog.end}</div>
       </div>
       <p class="muted" style="margin:8px 0 0">관심 분야: <b>${esc(u.interest || '아직 없음 (일기를 쓰면 추천해 드려요)')}</b>
-        ${me.ai_enabled ? '' : '<span class="badge" title="VITE_GEMINI_API_KEY가 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>'}</p>
+        ${me.ai_enabled ? '' : '<span class="badge" title="VITE_AI_URL(호담 AI Lambda)이 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>'}</p>
       <div class="btn-row mt">
         <a class="btn" href="${link('shelf')}"><img src="${asset('icons/32/icon_pencil.png')}" alt="">${prog.wrote_today ? '오늘 일기 다시 보기' : '오늘 일기 쓰기'}</a>
         ${prog.complete ? (prog.final_id

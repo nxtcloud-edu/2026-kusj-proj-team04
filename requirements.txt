@@ -1,4 +1,0 @@
-flask>=3.0,<4
-google-genai>=1.30
-python-dotenv>=1.0
-gunicorn>=22.0; platform_system != "Windows"

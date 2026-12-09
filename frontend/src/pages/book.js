@@ -52,7 +52,7 @@ app.innerHTML = `
     <section class="pg"><h2>성장 이야기</h2><p>${esc(d.growth_story)}</p></section>
     <section class="pg">
       <h2>다음 장(章)</h2><ul>${list(d.next_steps)}</ul>
-      ${d.source === 'rule' ? '<p class="hint">※ 기본 요약 모드로 엮은 책이에요. Gemini API 키를 설정하면 호담이가 더 풍성하게 써 줘요.</p>' : ''}
+      ${d.source === 'rule' ? '<p class="hint">※ 기본 요약 모드로 엮은 책이에요. AI Lambda 주소(VITE_AI_URL)를 연결하면 호담이가 더 풍성하게 써 줘요.</p>' : ''}
     </section>
   </article>
 

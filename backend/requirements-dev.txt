@@ -1,4 +1,0 @@
-# 로컬 개발·테스트용 (DynamoDB를 메모리로 흉내 냄)
--r requirements.txt
-boto3
-moto[dynamodb]>=5
