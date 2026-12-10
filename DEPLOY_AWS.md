@@ -112,7 +112,8 @@ npm run build
 
 ## 4. 업로드
 
-`frontend` 폴더에서 실행합니다.
+팀 운영 버킷에 올릴 때는 [KIRO_DEPLOY.md](KIRO_DEPLOY.md)의 순서(배포 전 확인 → 기존 파일 백업 → 업로드 → 운영 검증 → `checklist.md` 기록)를 따릅니다.
+업로드 명령은 `frontend` 폴더에서 실행합니다.
 
 ```powershell
 $env:S3_BUCKET="kusj-dl-37-s3"
@@ -123,8 +124,14 @@ npm run deploy
 - 비HTML 파일을 먼저(1주 캐시), HTML을 나중에(`no-cache`) 올립니다.
 - 빌드에 API 키나 `localhost` 주소가 들어 있으면 올리지 않고 멈춥니다.
 - `--delete` 는 쓰지 않습니다. 이전 번들은 롤백과 이미 열려 있는 탭을 위해 남겨 둡니다.
-- 직접 올릴 때는 `aws s3 cp dist s3://<버킷이름> --recursive` 도 됩니다.
-- AWS CLI가 없으면 S3 콘솔 → 업로드에 `dist` **안의 내용물**을 끌어다 놓거나, 콘솔 위쪽 CloudShell을 씁니다.
+- `aws s3 cp dist s3://<버킷이름> --recursive` 한 줄로 올리면 `Cache-Control`이 붙지 않아, 재배포 후에도 브라우저가 예전 HTML을 보여 줄 수 있습니다. 직접 올릴 때도 비HTML과 HTML을 나눠 캐시 옵션을 붙이세요.
+
+```powershell
+aws s3 cp dist s3://<버킷이름> --recursive --exclude "*.html" --cache-control "public, max-age=604800" --region us-east-1
+aws s3 cp dist s3://<버킷이름> --recursive --exclude "*" --include "*.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8" --region us-east-1
+```
+
+- AWS CLI가 없으면 S3 콘솔 → 업로드에 `dist` **안의 내용물**을 끌어다 놓거나, 콘솔 위쪽 CloudShell을 씁니다. 콘솔에서 올릴 때는 HTML 파일의 메타데이터에 `Cache-Control: no-cache`를 설정합니다.
 
 ## 5. 확인
 

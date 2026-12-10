@@ -5,8 +5,9 @@ Kiro 또는 배포 담당자는 실제 업로드 전에 이 문서, `AGENTS.md`,
 ## 대상과 변경 내용
 
 - 저장소: https://github.com/nxtcloud-edu/2026-kusj-proj-team04
-- 수정 브랜치: `dev/junyeong`, PR: https://github.com/nxtcloud-edu/2026-kusj-proj-team04/pull/1
-- 소스 기준: PR 병합 후 최신 `main` 권장. 병합 전 검증 배포 요청이면 `dev/junyeong` 사용.
+- 소스 기준: 기본은 PR이 병합된 최신 `main`. 담당자가 병합 전 검증 배포를 요청하면 그 작업 브랜치(`dev/<이름>`, 예: `dev/starrym2010`)를 사용하고, 사용한 브랜치와 커밋을 기록.
+- 브랜치 규칙: `main`에 직접 커밋·푸시하지 않음. 작업은 `dev/<이름>` 브랜치 → PR → 팀원·팀장 병합 ([AGENTS.md](AGENTS.md)).
+- 병합된 PR: [#1](https://github.com/nxtcloud-edu/2026-kusj-proj-team04/pull/1) (`dev/junyeong`, 2026-12-08 병합)
 - 명령 실행 위치: 저장소 루트가 아닌 **`2026-kusj-proj-team04/frontend`** (`fronted`가 아님)
 - 빌드 산출물: `frontend/dist/`의 내용물
 - 기존 버킷: `kusj-dl-37-s3`, 기존 웹사이트 주소 기준 리전 `us-east-1` (CLI로 실제 대상 확인)
@@ -17,7 +18,7 @@ Kiro 또는 배포 담당자는 실제 업로드 전에 이 문서, `AGENTS.md`,
 ## 1. 배포 전 확인
 
 - [ ] `git status --short --branch`로 다른 작업자의 미커밋 변경이 없는지 확인. 변경이 있으면 강제 초기화하지 않고 보존.
-- [ ] `git fetch origin` 후 요청한 브랜치의 최신 커밋 확인. 병합 전 `main`에는 수정이 없을 수 있으므로 실제 코드를 확인.
+- [ ] `git fetch origin` 후 요청한 브랜치의 최신 커밋 확인. 병합 전 `main`에는 작업 브랜치의 수정이 없을 수 있으므로 실제 코드를 확인.
 - [ ] `frontend/entrance.html`과 `src/pages/entrance.js` 존재, `vite.config.js`의 entrance 입력 등록 확인.
 - [ ] `src/local/server.js`에서 요청 시작 시 최신 저장소 재조회, GET/로그인 시 DB 저장 생략, 저장 실패·손상 데이터 오류 처리 확인.
 - [ ] `node --version`, `npm --version`, `aws --version` 확인. 프로젝트의 Vite가 지원하는 Node 사용.
@@ -56,7 +57,7 @@ npm ci
 npm run build
 ```
 
-각 명령의 종료 코드를 확인하고 실패하면 다음 단계로 넘어가지 마세요. `dist`에 index/setup/entrance/library/shelf/write/portfolio/book/match 총 9개 HTML과 `assets/`, `bundle/`이 있는지 확인하세요. 소스 변경 후 기존 ZIP을 그대로 배포하지 마세요.
+각 명령의 종료 코드를 확인하고 실패하면 다음 단계로 넘어가지 마세요. `dist`에 index/setup/entrance/library/shelf/write/portfolio/book/match 총 9개 HTML과 `assets/`, `bundle/`이 있는지 확인하세요. 이전에 만든 빌드나 ZIP을 그대로 배포하지 말고 매번 새로 빌드하세요.
 
 업로드 전 기존 버킷 내용을 **Git에 포함되지 않는 별도의 로컬 백업 경로**에 내려받습니다. 아래 경로는 예시이며, 담당자 작업 폴더에서 실제 절대 경로로 정하세요.
 
@@ -83,6 +84,8 @@ Bash / AWS CloudShell (Node/npm과 저장소가 준비된 경우):
 ```sh
 S3_BUCKET=kusj-dl-37-s3 AWS_DEFAULT_REGION=us-east-1 npm run deploy
 ```
+
+`aws s3 cp dist s3://kusj-dl-37-s3 --recursive`만으로 올리면 `Cache-Control`이 설정되지 않아 브라우저가 예전 HTML을 보여 줄 수 있습니다. (2026-12-10 확인: 현재 운영 파일에 `Cache-Control` 없음) CLI로 직접 올릴 때도 아래 5장 복원 명령처럼 비HTML·HTML을 나눠 캐시 옵션을 붙이세요.
 
 종료 코드와 업로드 결과를 확인하세요. 스크립트 마지막 URL은 리전 자리표시자가 있으므로 위의 실제 사이트 주소로 접속합니다.
 
@@ -127,7 +130,7 @@ Git의 Revert만으로 S3 사이트가 되돌아가지는 않습니다. 이전 �
 
 ## Kiro에게 전달할 요청 예시
 
-> KIRO_DEPLOY.md와 AGENTS.md, checklist.md를 먼저 읽고 PR #1 수정이 포함된 코드를 확인해 줘. frontend에서 빌드하고 기존 kusj-dl-37-s3 버킷(us-east-1)을 대상으로 계정·설정 확인, 백업, 업로드, 운영 검증을 진행해 줘. 로그인 데이터는 지우지 말고 다른 작업자의 변경도 보존해 줘. 진행 결과와 배포 커밋을 checklist.md에 기록해 줘.
+> KIRO_DEPLOY.md와 AGENTS.md, checklist.md를 먼저 읽고 최신 main(또는 내가 지정한 dev/<이름> 브랜치)의 코드를 확인해 줘. frontend에서 빌드하고 기존 kusj-dl-37-s3 버킷(us-east-1)을 대상으로 계정·설정 확인, 백업, 업로드, 운영 검증을 진행해 줘. 로그인 데이터는 지우지 말고 다른 작업자의 변경도 보존해 줘. 진행 결과와 배포 커밋을 checklist.md에 기록해 줘.
 
 ## 참고
 
