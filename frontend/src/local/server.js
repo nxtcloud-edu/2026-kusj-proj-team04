@@ -354,11 +354,16 @@ async function findNote(_b, user) {
 // 관심사 매칭 (이 브라우저에 있는 계정끼리)
 // ---------------------------------------------------------------------------
 
+/* 비교용 키(소문자·띄어쓰기 없음) → 화면에 보일 원래 표기 */
 function keywordsOf(username) {
-  const words = new Set();
+  const words = new Map();
   for (const e of entriesOf(username).slice(-30)) {
     const a = e.analysis || {};
-    [...(a.keywords || []), ...(a.skills || [])].forEach(k => words.add(String(k).toLowerCase()));
+    [...(a.keywords || []), ...(a.skills || [])].forEach(k => {
+      const shown = String(k).trim();
+      const key = shown.toLowerCase().replace(/\s+/g, '');
+      if (key && !words.has(key)) words.set(key, shown);
+    });
   }
   return words;
 }
@@ -373,8 +378,8 @@ function match(_b, user) {
   for (const o of Object.values(users)) {
     if (o.username === user.username || !o.period_days) continue;
     const theirs = keywordsOf(o.username);
-    const common = [...mine].filter(w => theirs.has(w)).sort();
-    const union = new Set([...mine, ...theirs]);
+    const common = [...mine.keys()].filter(w => theirs.has(w)).sort().map(w => mine.get(w));
+    const union = new Set([...mine.keys(), ...theirs.keys()]);
     let score = union.size ? common.length / union.size * 60 : 0;
     const oi = o.interest || '';
     if (myInterest && oi && myInterest === oi) score += 40;
