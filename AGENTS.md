@@ -11,7 +11,7 @@
 ## 작업 중
 - 프로젝트 구조
   - `frontend/`: Vite 정적 사이트. 계정·일기는 브라우저 localStorage(`src/local/server.js`)에 저장합니다.
-  - `lambda/hodam/`: 호담 AI Lambda(함수 URL + Bedrock). 선택 사항이며 없으면 규칙 기반 요약으로 동작합니다.
+  - `lambda/hodam/`: 호담 AI Lambda(Node.js, 함수 URL + Gemini API, 키는 Lambda 환경 변수). 선택 사항이며 없으면 규칙 기반 요약으로 동작합니다.
 - 새 HTML 페이지는 `frontend/vite.config.js`의 입력 목록에 등록합니다.
 - 비밀번호·API 키·AWS 계정 ID 같은 비밀 정보는 코드, 문서, `checklist.md`에 넣지 않습니다. `frontend/.env.production`은 커밋하지 않습니다.
 - 커밋 메시지는 `타입: 무엇을 했는지 한 줄` 형식입니다. 타입은 feat, fix, docs, style, refactor, test, chore 중 하나입니다.

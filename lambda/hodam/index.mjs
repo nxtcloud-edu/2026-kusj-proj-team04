@@ -1,21 +1,21 @@
-/* 호담이의 AI 두뇌 (AWS Lambda + Amazon Bedrock).
+/* 호담이의 AI 두뇌 (AWS Lambda + Google Gemini API).
  *
  * 브라우저(S3 정적 사이트)가 Lambda 함수 URL로 일기를 보내면
- * Bedrock의 Amazon Nova Lite 모델로 분석해 JSON으로 돌려준다.
+ * Gemini 모델로 분석해 JSON으로 돌려준다.
  * 데이터는 저장하지 않는다. 계정·일기는 여전히 각 브라우저의 localStorage에 있다.
  *
- * 핸들러: index.handler   런타임: Node.js 20.x 또는 22.x   리전: us-east-1
- * 환경 변수(선택): MODEL_ID (기본 amazon.nova-lite-v1:0)
- * @aws-sdk/client-bedrock-runtime은 Node.js 런타임에 기본으로 들어 있어 따로 설치하지 않는다.
+ * 핸들러: index.handler   런타임: Node.js 20.x 이상 (기본 fetch 사용, 설치할 패키지 없음)
+ * 환경 변수
+ *   GEMINI_API_KEY (필수, GOOGLE_API_KEY도 인식) — Lambda 환경 변수에만 둔다. 코드·문서·브라우저에 넣지 않는다.
+ *   GEMINI_MODEL   (선택, 기본 gemini-3.6-flash)
  *
  * 요청 본문
  *   {"mode": "analysis", "profile": {...}, "content": "...", "followups": [{"q": "...", "a": "..."}]}
  *   {"mode": "portfolio", "profile": {...}, "entries": [...], "kind": "final" | "mid"}
  */
-import {BedrockRuntimeClient, ConverseCommand} from '@aws-sdk/client-bedrock-runtime';
-
-const MODEL_ID = process.env.MODEL_ID || 'amazon.nova-lite-v1:0';
-const bedrock = new BedrockRuntimeClient({region: 'us-east-1'});
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+const API_KEY = () => (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+const CALL_TIMEOUT_MS = 55000; // 브라우저는 하루 요약 25초, 포트폴리오 50초까지만 기다린다
 
 const MAX_CONTENT = 5000; // 일기 한 편 최대 글자 수 (브라우저와 같다)
 const MAX_ENTRIES = 100;  // 포트폴리오에 넣을 최대 일기 수 (작성 기간 최대 100일)
@@ -152,17 +152,36 @@ export function extractJson(raw, keys) {
   return out;
 }
 
+/* Gemini generateContent 호출. 응답 글자를 돌려준다. HTTP 오류는 Error, 빈 응답은 FormatError. */
+async function callGemini(system, prompt, maxTokens) {
+  const key = API_KEY();
+  if (!key) throw new Error('GEMINI_API_KEY 환경 변수가 없습니다');
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'x-goog-api-key': key},
+    body: JSON.stringify({
+      systemInstruction: {parts: [{text: system}]},
+      contents: [{role: 'user', parts: [{text: prompt}]}],
+      generationConfig: {responseMimeType: 'application/json', maxOutputTokens: maxTokens, temperature: 0.4},
+    }),
+    signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 300);
+    throw new Error(`Gemini HTTP ${res.status}: ${detail}`);
+  }
+  const data = await res.json();
+  const parts = data.candidates?.[0]?.content?.parts || [];
+  const out = parts.filter(p => !p.thought).map(p => p.text || '').join('');
+  if (!out) throw new FormatError(`빈 응답 (finishReason: ${data.candidates?.[0]?.finishReason || data.promptFeedback?.blockReason || '-'})`);
+  return out;
+}
+
 async function askModel(system, prompt, keys, maxTokens) {
   let lastError;
-  for (let i = 0; i < 2; i++) { // 형식이 틀리면 한 번 더 시도
-    const response = await bedrock.send(new ConverseCommand({
-      modelId: MODEL_ID,
-      messages: [{role: 'user', content: [{text: prompt}]}],
-      system: [{text: system}],
-      inferenceConfig: {maxTokens, temperature: 0.4},
-    }));
+  for (let i = 0; i < 2; i++) { // 형식이 틀리거나 비어 있으면 한 번 더 시도
     try {
-      return extractJson(response.output?.message?.content?.[0]?.text, keys);
+      return extractJson(await callGemini(system, prompt, maxTokens), keys);
     } catch (e) {
       if (!(e instanceof FormatError)) throw e;
       lastError = e; // JSON 형식 오류만 다시 시도한다
@@ -189,18 +208,18 @@ export async function handler(event) {
   let result;
   try {
     if (data.mode === 'analysis') {
-      result = await askModel(ANALYSIS_SYSTEM, analysisPrompt(data), ANALYSIS_KEYS, 2000);
+      result = await askModel(ANALYSIS_SYSTEM, analysisPrompt(data), ANALYSIS_KEYS, 4000);
     } else if (data.mode === 'portfolio') {
-      result = await askModel(PORTFOLIO_SYSTEM, portfolioPrompt(data), PORTFOLIO_KEYS, 4000);
+      result = await askModel(PORTFOLIO_SYSTEM, portfolioPrompt(data), PORTFOLIO_KEYS, 8000);
     } else {
       return reply(400, {error: 'mode 는 analysis 또는 portfolio 여야 합니다'});
     }
   } catch (e) {
     if (e instanceof BadRequest) return reply(400, {error: e.message});
-    console.log(`Error: ${e?.name || ''} ${e?.message || e}`); // Bedrock 권한·모델 액세스 오류 등
+    console.log(`Error: ${e?.name || ''} ${e?.message || e}`); // API 키·모델 이름·할당량 오류 등
     return reply(502, {error: 'AI 호출에 실패했습니다'});
   }
 
-  result.source = 'bedrock';
+  result.source = 'gemini';
   return reply(200, result);
 }

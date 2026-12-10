@@ -110,3 +110,7 @@
   - 변경 파일: lambda/hodam/index.mjs(신규, 핸들러 index.handler), lambda/hodam/lambda_function.py(삭제), DEPLOY_AWS.md(1-2 함수 만들기를 Node.js 기준으로, 5장 확인 방법), KIRO_DEPLOY.md(연결 확인 문구), frontend/src/local/ai.js(주석)
   - 검증 결과: 프롬프트·응답 키 검증·형식 오류 1회 재시도·오류 코드(400/502)를 Python 버전과 같게 옮김. 가짜 Bedrock 클라이언트로 node 테스트 8가지 통과(함수 URL·콘솔 이벤트·base64 본문, 재시도, 권한 오류 502, 잘못된 입력 400, 포트폴리오 최근 100편). 실제 AWS에서는 아직 실행하지 않음. 팀이 받은 기존 함수 URL은 다른 코드(noteId)가 올라가 있어 400을 돌려주고 CORS 허용이 없음을 확인.
   - 배포 영향 및 후속 작업: 기존 Node.js 함수의 코드를 index.mjs로 교체하고 제한 시간 1분, Bedrock 권한, 함수 URL CORS, 예약 동시성을 설정해야 함(DEPLOY_AWS.md 1장). 교체 후 함수 URL로 실제 호출 테스트, frontend/.env.production에 VITE_AI_URL 넣고 npm run deploy로 재배포.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 AI Lambda를 Bedrock 대신 Gemini API로 호출
+  - 변경 파일: lambda/hodam/index.mjs(Bedrock SDK → Gemini generateContent REST, 키는 GEMINI_API_KEY 또는 GOOGLE_API_KEY 환경 변수, 기본 모델 gemini-3.6-flash, 호출 55초 제한, 출력 토큰 4000/8000), DEPLOY_AWS.md(1장 Gemini 키·환경 변수 기준, 502 원인 표), README.md, AGENTS.md, KIRO_DEPLOY.md, frontend/src/local/ai.js(주석)
+  - 검증 결과: 팀 함수 URL에서 새 Node.js 코드 실행·CORS(운영 주소, content-type, POST) 정상 확인. Bedrock 호출은 수업 실행 역할에 권한이 없어 502였음. Gemini 버전은 가짜 fetch로 node 테스트 9가지 통과(정상, 형식 오류·빈 응답 재시도, 403·429 → 502, 키 없음 → 호출 없이 502, GOOGLE_API_KEY 인식, 잘못된 입력 400, 포트폴리오). 실제 Gemini 호출은 콘솔에 코드 교체 후 확인 필요.
+  - 배포 영향 및 후속 작업: Lambda 콘솔에서 index.mjs를 이 버전으로 다시 교체하고, 환경 변수에 키가 GEMINI_API_KEY(또는 GOOGLE_API_KEY) 이름으로 있는지 확인. 실제 응답 시간을 보고 frontend 대기 시간(25초/50초) 조정, VITE_AI_URL 넣어 npm run deploy.
