@@ -417,7 +417,8 @@ function matchRespond(body, user, fromUser) {
   if (m.status !== 'pending') throw new HttpError(409, '이미 응답한 신청이에요.');
   m.status = body.action;
   notify(fromUser, user, body.action, body.action === 'accepted' ? '열람 신청을 수락했어요. 함께 성장해 봐요!' : '이번에는 함께하지 못하지만 다음 이야기를 응원해요.');
-  return {ok: true};
+  const room = body.action === 'accepted' ? ensureRoom(fromUser, user.username) : null;
+  return {ok: true, room_id: room?.id || null};
 }
 
 // ---------------------------------------------------------------------------
@@ -436,6 +437,50 @@ function readNotification(body, user, id) {
   if (typeof body.read !== 'boolean') throw new HttpError(400, '읽음 상태가 필요해요.');
   item.read = body.read;
   return {ok: true};
+}
+
+// 두 참가자의 방은 방향에 관계없이 하나만 존재한다. 수락과 같은 저장에 포함된다.
+function ensureRoom(a, b) {
+  const rooms = db().chat_rooms ||= [];
+  let room = rooms.find(r => r.members.includes(a) && r.members.includes(b));
+  if (!room) {room = {id: crypto.randomUUID(), members: [a, b].sort(), messages: [], created_at: nowIso()}; rooms.push(room);}
+  return room;
+}
+function listChats(_body, user) {
+  let changed = false;
+  // 기존에 수락한 매칭도 최초 조회 시 안전하게 방을 연결한다.
+  for (const m of db().matches.filter(m => m.status === 'accepted' && [m.from_user, m.to_user].includes(user.username))) {
+    const before = (db().chat_rooms || []).length;
+    ensureRoom(m.from_user, m.to_user);
+    changed ||= before !== db().chat_rooms.length;
+  }
+  if (changed) save();
+  return {rooms: (db().chat_rooms || []).filter(r => r.members.includes(user.username)).map(r => ({id: r.id,
+    partner: card(db().users[r.members.find(n => n !== user.username)]), created_at: r.created_at,
+    last_message: r.messages.at(-1)?.content || ''}))};
+}
+function ownedRoom(user, id) {
+  const room = (db().chat_rooms || []).find(r => r.id === id && r.members.includes(user.username));
+  if (!room) throw new HttpError(404, '대화방을 찾을 수 없어요.');
+  return room;
+}
+function chatMessages(_body, user, id, before) {
+  const room = ownedRoom(user, id);
+  const all = room.messages.filter(m => !before || m.seq < Number(before));
+  return {messages: all.slice(-50), has_more: all.length > 50};
+}
+function sendMessage(body, user, id) {
+  const room = ownedRoom(user, id);
+  const content = str(body.content).trim();
+  if (!content || content.length > 2000) throw new HttpError(400, '메시지는 1~2,000자로 적어 주세요.');
+  if (!/^[a-f0-9-]{36}$/.test(body.client_id || '')) throw new HttpError(400, '메시지 식별자를 확인해 주세요.');
+  const old = room.messages.find(m => m.sender === user.username && m.client_id === body.client_id);
+  if (old) return {message: old};
+  if (room.messages.filter(m => m.sender === user.username && Date.now() - Date.parse(m.created_at) < 60000).length >= 30) throw new HttpError(429, '대화가 너무 빨라요. 잠시 후 다시 보내 주세요.');
+  const message = {seq: (room.messages.at(-1)?.seq || 0) + 1, sender: user.username,
+    content, client_id: body.client_id, created_at: nowIso()};
+  room.messages.push(message);
+  return {message};
 }
 
 // 라우팅
@@ -461,6 +506,10 @@ const ROUTES = [
   ['POST', '/api/note', findNote, true],
   ['GET', '/api/notifications', notifications, true],
   ['PUT', '/api/notifications/([a-f0-9-]{36})', readNotification, true],
+  ['GET', '/api/chats', listChats, true],
+  ['GET', '/api/chats/([a-f0-9-]{36})/messages', chatMessages, true],
+  ['GET', '/api/chats/([a-f0-9-]{36})/messages/before/([0-9]+)', chatMessages, true],
+  ['POST', '/api/chats/([a-f0-9-]{36})/messages', sendMessage, true],
   ['GET', '/api/match', match, true],
   ['POST', `/api/match/respond/${NAME}`, matchRespond, true],
   ['POST', `/api/match/${NAME}`, matchRequest, true],

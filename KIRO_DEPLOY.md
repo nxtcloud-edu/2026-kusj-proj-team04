@@ -298,3 +298,12 @@ S3 정적 호스팅에 backend/를 업로드하지 않는다. DB·.env·소스 �
 - 서버 단일 프로세스의 AI 요청 지연·부하 및 백업 복구 운영 리허설 필요.
 
 최종 보완: frontend 개발 의존성에 ESLint 10.16.0 추가(잠금 파일 반영). frontend `npm ci`로 함께 설치되며 backend 런타임 외부 패키지는 없다. `npm run lint`는 루트 eslint.config.mjs로 frontend/backend를 검사한다. 기존 prompt 기반 신청은 카드 내 편지 form으로 교체했으며 실제 브라우저 전송 검증을 마쳤다.
+
+## 후속 인수인계: 호담 전자음과 자동 채팅 (2026-12-10 junyoung)
+- 현재 10개 HTML 진입점(chat.html 추가). `frontend/src/pages/chat.js`, `hodam-sound.js`, `dialogue.js`, `local/server.js`, `pages/match.js`, `common.js`, style.css, vite.config.js 및 backend/database.mjs가 연결된다. 상세는 DEVELOPMENT_LOG 후속 절.
+- 새 환경변수/런타임 패키지 없음. Node 24 조건 동일. 서버 배포 전 기존 DB 백업 후 backend `npm run migrate`로 001/002 순서 적용. 002는 누락 chat_rooms만 추가하며 기존 데이터 삭제 없음. 기존 수락 매칭은 대화방 목록 최초 조회 때 방을 만들어 보존하므로 기존 사용자도 사용할 수 있다.
+- 백엔드 `npm test`로 채팅 권한/영속성/중복/페이지 테스트와 오디오 mock 테스트, 프론트 `npm run lint`, `npm run check`, `npm run build` 실행. 제한 Windows에서는 기존 configLoader runner 옵션 사용.
+- 서버 재시작과 프론트 재빌드·기존 S3 배포를 모두 해야 자동 방 이동 및 채팅 UI가 반영된다. deploy.mjs는 새 HTML/번들을 자동 포함. 별도 WebSocket 포트/프록시 설정은 필요 없다. 메시지는 기존 HTTPS Bearer API로 4초마다 폴링한다.
+- 운영 두 계정 A/B로 신청→수락→자동 방 이동→양방향 전송→새로고침/재로그인 보존, 제3자 거부를 확인. 과거 수락 계정의 방도 확인. 실제 스피커에서 도움말의 전자음/음소거/닫기 확인. 브라우저 자동재생 정책으로 사용자 클릭 전에는 소리가 나지 않으며 음소거 기억을 확인한다.
+- 브라우저 단독 모드 호환은 유지하지만 기기 간 채팅에는 서버 모드(VITE_API_URL)가 필요하다. 방/메시지는 library_state JSON에 보관되므로 기존 SQLite 백업 방식에 포함된다. 운영 부하/대규모 메시지에서 단일 프로세스·전체 문서 저장의 한계는 기존과 같아 별도 검증 필요.
+- 초기 코드 롤백 시 DB를 삭제하지 않는다. 과거 버전은 새 chat_rooms 필드를 읽지 않을 수 있다. 사용자 메시지 복원은 데이터 손실 가능 작업이므로 승인/백업 절차 준수. 이번에는 AWS 배포를 실행하지 않았다.

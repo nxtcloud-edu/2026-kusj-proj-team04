@@ -99,7 +99,7 @@ export async function boot(active, {setup = true} = {}) {
 function renderTopbar(active) {
   const items = [
     ['library', 'home', '로비'], ['shelf', 'bookshelf', '책장'], ['portfolio', 'book', '포트폴리오'],
-    ['match', 'people', '매칭'], ['setup', 'pencil', '내 정보'],
+    ['match', 'people', '매칭'], ['chat', 'people', '대화방'], ['setup', 'pencil', '내 정보'],
   ];
   const header = document.createElement('header');
   header.className = 'topbar';

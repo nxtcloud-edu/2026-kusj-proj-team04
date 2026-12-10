@@ -58,3 +58,18 @@ EC2의 서비스명·도메인·TLS·프록시·DB 디스크·보안 그룹은 �
 - 인앱 브라우저가 기존 prompt()를 지원하지 않는 오류를 확인하여 match.js의 신청을 기존 카드 안의 편지 form(취소/최대 200자/전송)으로 교체. 실제 UI에서 접어 두기→재열기→전송→신청 보냄을 확인. 이전 콘솔 오류는 이 변경의 원인이며 초기 테스트의 콘솔 무오류 관측과 구분한다.
 - backend 마이그레이션 두 번 실행 성공, 기존 로컬 테스트 사용자·알림 유지. VACUUM INTO 백업 생성 후 별도 SQLite 읽기로 사용자와 알림 보존 확인. 실제 운영 복구는 미검증.
 - PC 및 390px에서 수정된 도움말 버튼 크기, 대출증·호담 대화창, 모바일 가로 메뉴를 재확인.
+
+## 2026-12-10 / junyoung / 후속: 쉬운 대출증·전자음·매칭 채팅
+
+요청: 대출증 설명 이해 개선, NPC의 짧은 전자음, 관심사 매칭 수락 시 자동 대화방.
+- `frontend/src/dialogue.js`: CARD_HELP를 “나의 활동 요약표”→팀 발표 예시→날짜/대표 경험/완독의 의미→PDF 보관→실제 대출권과의 구분 순으로 변경. 소리 토글, 키보드 포커스 순환 추가.
+- 신규 `frontend/src/hodam-sound.js`: 외부 음원/의존성 없이 AudioContext triangle oscillator의 짧은 음높이 변화를 글자와 함께 재생. 약 85ms 간격 제한/짧은 envelope로 소음 억제. 소리 끄기는 localStorage에 기억, 닫기 시 AudioContext 해제. 오디오 미지원 시 텍스트 유지. 모션 감소 시 타이핑이 즉시 끝나므로 전자음도 생략. 실제 스피커 음량/음색 청취는 미검증.
+- `frontend/src/local/server.js`: 수락과 같은 저장 안에서 chat_rooms에 방 생성. 동일 참가자 쌍은 방향과 무관하게 한 방. 기존 수락은 GET /api/chats에서 누락 방만 보완 저장(이 migration 목적의 GET은 상태를 쓰는 예외). 방/메시지는 기존 JSON 상태 문서와 함께 SQLite에 영속 저장. 두 참가자만 조회/전송, sender는 서버 인증값. 메시지 1~2000자, UUID client_id로 재전송 중복 방지, 분당 30개/발신자/방 제한.
+- 신규 API: GET /api/chats, GET /api/chats/:uuid/messages(최근 50개), GET /api/chats/:uuid/messages/before/:seq(이전 50개), POST /api/chats/:uuid/messages {content,client_id}. 수락 응답에 room_id 추가, 거절은 null. 타인/없는 방 404, 미인증 401.
+- `backend/migrations/002_chat_rooms.sql`, `backend/database.mjs`: 기존 JSON 속성/계정/일기/알림 유지하며 누락 chat_rooms 배열과 버전 2 추가. 기존 migrate 명령으로 001→002 멱등 적용. 방 생성은 사용자 조회 또는 수락 때 진행.
+- 신규 `frontend/chat.html`, `frontend/src/pages/chat.js`: 방 목록/편지 말풍선/발신 시각/작성/과거 편지 UI, 4초 폴링과 탭 복귀 갱신. 2인 채팅이며 WebSocket·입력 중 표시·채팅 읽음 확인은 제공하지 않음. 실패 시 초안을 유지하고 동일 client_id로 재시도. 방 전환 중 오래된 응답 무시, 페이지 이탈 시 타이머 정리. 사용자 텍스트는 esc 처리.
+- `pages/match.js`: 수락하면 자동 방 이동, 대화하기 링크. `common.js` 상단 대화방 메뉴, `vite.config.js` chat 입력 등록. `style.css`: 기존 프레임·크림/버건디·폰트와 어울리는 편지 UI, 모바일 세로 배치. 새 runtime 의존성·환경변수 없음.
+- `backend/test/library.test.mjs`: 수락 전 방 없음/수락 후 생성, 역방향 중복 방 방지, 제3자 조회·전송 404, 중복 전송 1건, 빈/초과 길이 거부, 52개 메시지 페이지, 재시작 보존 검증 추가. 신규 `backend/test/voice.test.mjs`: 오디오 mock으로 음 생성/간격/음소거 기억/해제 검증. 실제 음원 청취 테스트와 구분.
+- 실제 브라우저: 기존 수락 방 연결, 전송→새로고침 보존, PC/390×844 채팅, 새 테스트 신청 수락→새 방 자동 이동 확인. 쉬운 설명 표시와 소리 켜기/끄기/재열기 기억 확인. 콘솔 error/warn 없음. 전체 운영 환경/실제 스피커 청취 미검증.
+- 이전 “채팅 미추가”, 9개 HTML 등의 기록은 당시 이력이며 이번 후속이 우선한다. 현재 빌드 진입점은 10개다. 원격 push/merge/AWS 배포 없음.
+최종 검증: backend `npm test` 4개 통과, frontend lint/check/build(configLoader runner) 성공(10 HTML), migration 001/002 두 번 연속 적용 성공, git diff --check 통과. 오디오 실청취/운영 AWS 검증은 미완료로 유지.

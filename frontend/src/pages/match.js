@@ -1,4 +1,4 @@
-import {api, boot, esc, hodam, toast} from '../common.js';
+import {api, boot, esc, hodam, toast, go, link} from '../common.js';
 
 await boot('match');
 const app = document.getElementById('app');
@@ -9,7 +9,7 @@ async function render() {
   app.innerHTML = `
   <div class="container">
     <section class="window">
-      ${hodam('wave', '관심 분야와 일기 키워드가 비슷한 이용자를 모았어요. 함께 프로젝트를 해 보고 싶다면 <b>열람 신청</b>을 보내 보세요! 신청과 응답은 도서관 알림함으로 전해 드려요.')}
+      ${hodam('wave', '관심 분야와 일기 키워드가 비슷한 이용자를 모았어요. 함께 프로젝트를 해 보고 싶다면 <b>열람 신청</b>을 보내 보세요! 수락하면 둘만의 대화방이 자동으로 열려요. 연락처를 나누지 않고 여기서 이야기해 보세요.')}
 
       ${m.received.length ? `<h2 class="mt">받은 신청</h2><div class="match-list">${m.received.map(r => `
         <div class="match-card" data-from="${esc(r.username)}">
@@ -23,9 +23,9 @@ async function render() {
 
       ${m.accepted.length ? `<h2 class="mt">성사된 매칭</h2><div class="match-list">${m.accepted.map(a => `
         <div class="match-card"><h3>${esc(a.nickname)}</h3><p class="muted" style="margin:0">${esc(a.interest || '-')}</p>
-        <p>함께 성장할 동료가 되었어요. 신청과 응답은 알림함에서 확인해요.</p></div>`).join('')}</div>` : ''}
+        <p>함께 성장할 동료가 되었어요. 아래 대화하기에서 이야기해 보세요.</p></div>`).join('')}</div>` : ''}
 
-      <h2 class="mt">나와 비슷한 이용자</h2>
+      <p class="mt"><a class="btn sage" href="${link('chat')}">동료와 대화하기 →</a></p><h2 class="mt">나와 비슷한 이용자</h2>
       ${m.candidates.length ? `<div class="match-list">${m.candidates.map(c => `
         <div class="match-card">
           <span class="score">${c.score}%</span>
@@ -54,7 +54,7 @@ async function render() {
   }));
   app.querySelectorAll('[data-from] button[data-act]').forEach(b => b.addEventListener('click', async () => {
     const from = b.closest('[data-from]').dataset.from;
-    try { await api(`/api/match/respond/${encodeURIComponent(from)}`, {action: b.dataset.act}); render(); }
+    try { const result = await api(`/api/match/respond/${encodeURIComponent(from)}`, {action: b.dataset.act}); if (result.room_id) go('chat', {room: result.room_id}); else await render(); }
     catch (e) { toast(e.message); }
   }));
 }

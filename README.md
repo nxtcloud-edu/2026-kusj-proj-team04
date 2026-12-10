@@ -196,3 +196,5 @@ npm run dev
 - `frontend/.env.example`, `backend/.env.example`: 환경변수 템플릿
 
 기존 AWS 구조는 S3 정적 사이트 + 선택적 AI Lambda입니다. 새 backend는 EC2에서 실행할 준비를 추가한 것이며 기존 EC2 서비스·프록시가 존재한다고 확인한 것은 아닙니다. 실제 AWS 배포·서버 재시작·브라우저 자료의 서버 이전은 이번 로컬 검증에 포함되지 않습니다.
+
+추가 UX/채팅: 대출증 설명을 활동 요약표와 예시로 쉽게 바꿨고, 호담 대화에 전자음·소리 끄기를 추가했습니다. 관심사 매칭 수락 시 둘만의 채팅방으로 자동 이동합니다. 상단 대화방에서 다시 열 수 있으며 메시지는 서버 DB에 보존됩니다. 새 migration 002가 있으므로 서버 갱신 시 backend에서 `npm run migrate`를 실행하세요. 추가 환경변수는 없습니다. 상세는 KIRO_DEPLOY.md의 후속 인수인계 절과 docs/DEVELOPMENT_LOG.md를 확인하세요.
