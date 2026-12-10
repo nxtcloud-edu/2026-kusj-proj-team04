@@ -78,3 +78,7 @@
   - 변경 파일: frontend/public/assets/character/hodam_{idle,wave,cheer,surprise,think,read,sleep,avatar}.png
   - 검증 결과: 팀 원본 캐릭터 시트 2장(카카오톡 공유 이미지)의 특징(王자 이마 무늬, 볼 줄무늬, 세로로 긴 눈, 넓은 흰 입가, 네모 귀와 흰 귀털, 버건디 조끼·흰 깃·분홍 넥타이, 흰 손발, 주황 꼬리, 볼터치 없음)을 반영해 같은 기본형에서 포즈 8개를 그림(1칸 = 6px). npm run build 성공, 로컬 미리보기에서 앞마당·로비 플레이어, 로그인 화면(wave), 일기 요약(read) 표시 확인.
   - 배포 영향 및 후속 작업: 파일 이름이 같아 코드 변경 없음. 이미지는 1주 캐시라 재배포 직후 예전 그림이 보이면 새로고침. 포즈를 더 다듬으려면 원본 시트와 비교해 픽셀 단위로 조정.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 예전 호담 그림이 캐시로 남는 문제, 로비 캐릭터가 상단 메뉴 위로 올라오는 문제 수정
+  - 변경 파일: frontend/vite.config.js(public/assets 내용 해시로 버전값을 만들어 CSS url·HTML href에 ?v= 추가, __ASSET_VERSION__ 정의), frontend/src/common.js(asset()에 ?v= 추가), frontend/src/style.css(.map isolation: isolate), README.md
+  - 검증 결과: npm run build 성공, dist의 CSS·HTML·JS 이미지와 폰트 주소에 ?v=058ad79f 확인(폰트 preload와 CSS 주소 일치). 로컬 미리보기 로비에서 캐릭터가 상단 메뉴 아래로 지나감(elementFromPoint = topbar), 책상 클릭 시 hodam_idle → hodam_wave(?v= 포함) 새 그림 확인.
+  - 배포 영향 및 후속 작업: 이번 배포에서 이미지·폰트를 한 번 새로 받음. 이후에는 public/assets가 바뀐 빌드에서만 주소가 바뀜. HTML은 계속 no-cache로 올려야 함(npm run deploy).

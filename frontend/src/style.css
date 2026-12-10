@@ -225,6 +225,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
   background: url(/assets/backgrounds/bg_library_hall.png) center / 100% 100% no-repeat;
   image-rendering: pixelated; border: 4px solid var(--ink); box-shadow: 6px 6px 0 rgba(52,38,50,.3);
   overflow: hidden; outline: none; cursor: pointer; user-select: none; touch-action: manipulation;
+  isolation: isolate; /* 캐릭터의 z-index(최대 960)가 상단 메뉴(30)를 넘지 않게 맵 안에서만 비교 */
 }
 .map:focus-visible { box-shadow: 0 0 0 4px var(--burgundy); }
 .map .spot { position: absolute; display: block; border: 3px dashed transparent; }
