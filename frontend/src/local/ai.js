@@ -7,7 +7,7 @@
  */
 
 const AI_URL = (import.meta.env.VITE_AI_URL || '').trim();
-const TIMEOUT_MS = {analysis: 25000, portfolio: 50000};
+const TIMEOUT_MS = {analysis: 25000, portfolio: 70000}; // 실측: 하루 요약 5~12초, 일기 30편 포트폴리오 약 30초
 
 export const aiEnabled = () => Boolean(AI_URL);
 
