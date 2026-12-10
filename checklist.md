@@ -82,3 +82,7 @@
   - 변경 파일: frontend/vite.config.js(public/assets 내용 해시로 버전값을 만들어 CSS url·HTML href에 ?v= 추가, __ASSET_VERSION__ 정의), frontend/src/common.js(asset()에 ?v= 추가), frontend/src/style.css(.map isolation: isolate), README.md
   - 검증 결과: npm run build 성공, dist의 CSS·HTML·JS 이미지와 폰트 주소에 ?v=058ad79f 확인(폰트 preload와 CSS 주소 일치). 로컬 미리보기 로비에서 캐릭터가 상단 메뉴 아래로 지나감(elementFromPoint = topbar), 책상 클릭 시 hodam_idle → hodam_wave(?v= 포함) 새 그림 확인.
   - 배포 영향 및 후속 작업: 이번 배포에서 이미지·폰트를 한 번 새로 받음. 이후에는 public/assets가 바뀐 빌드에서만 주소가 바뀜. HTML은 계속 no-cache로 올려야 함(npm run deploy).
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 손 흔드는 호담(wave)의 팔 길이 줄임
+  - 변경 파일: frontend/public/assets/character/hodam_wave.png
+  - 검증 결과: 팔을 어깨~손끝 12칸에서 9칸으로 줄여 손이 볼 높이에 오게 함(이미지 크기 168×150 그대로). 다른 포즈 7개는 픽셀 비교로 변화 없음 확인. npm run build 성공, 이미지 버전값이 c585b1fe로 바뀌어 캐시 없이 새 그림 표시. 로컬 미리보기 매칭 화면에서 확인.
+  - 배포 영향 및 후속 작업: 없음.
