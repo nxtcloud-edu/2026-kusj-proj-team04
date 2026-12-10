@@ -45,8 +45,6 @@ app.innerHTML = `
     </div>
     <input type="text" id="interest_custom" class="mt" maxlength="30" placeholder="관심 분야를 직접 적어 주세요" value="${custom ? esc(customValues.join(' / ')) : ''}" ${custom ? '' : 'hidden'}>
     <p class="hint">여러 분야를 함께 선택할 수 있어요. '없음'을 고르면 호담이가 일기를 보고 어울리는 분야를 추천해 줘요.</p>
-    <label for="contact">연락처 <span class="muted">(선택 · 관심사 매칭이 성사된 상대에게만 보여요)</span></label>
-    <input id="contact" type="text" name="contact" maxlength="80" value="${esc(u.contact || '')}" placeholder="예: 오픈채팅 링크, 인스타 아이디">
 
     <h2 class="mt">작성 기간 ${first ? REQ : ''}</h2>
     ${first ? `

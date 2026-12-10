@@ -7,11 +7,14 @@
 import {aiEnabled, analyzeEntry, fallbackAnalysis, FIELDS, generatePortfolio} from './ai.js';
 import {DEMO_DIARY, FRIEND_DIARY} from './seed.js';
 
+let runtime = {};
+export function configureRuntime(options) { runtime = options; memoryDb = null; }
+const storage = () => runtime.storage || localStorage;
 const DB_KEY = 'kyunghum-local-db';
 const PERIODS = [30, 50, 100];
 const BOOK_COLORS = ['pink', 'blue', 'sage', 'yellow', 'lavender', 'peach', 'teal'];
-const NOTE_EVERY = Number(import.meta.env.VITE_NOTE_EVERY || 7);
-const PROFILE_FIELDS = ['nickname', 'age', 'gender', 'education', 'major', 'interest', 'contact'];
+const NOTE_EVERY = Number(import.meta.env?.VITE_NOTE_EVERY || 7);
+const PROFILE_FIELDS = ['nickname', 'age', 'gender', 'education', 'major', 'interest'];
 const DAY = 86400000;
 
 class HttpError extends Error {
@@ -38,7 +41,7 @@ let memoryDb = null;
 function load() {
   if (memoryDb) return memoryDb;
   let raw;
-  try { raw = localStorage.getItem(DB_KEY); }
+  try { raw = storage().getItem(DB_KEY); }
   catch (_) { throw new HttpError(503, '브라우저 저장소에 접근할 수 없어요. 사이트 데이터 허용 설정을 확인해 주세요.'); }
   try { memoryDb = raw === null ? null : JSON.parse(raw); }
   catch (_) { throw new HttpError(503, '저장된 데이터를 읽지 못했어요. 기존 데이터를 보호하기 위해 초기화하지 않았어요.'); }
@@ -46,11 +49,11 @@ function load() {
     memoryDb = null;
     throw new HttpError(503, '저장된 데이터 형식을 확인해야 해요. 기존 데이터를 보호하기 위해 초기화하지 않았어요.');
   }
-  if (!memoryDb) { memoryDb = {users: {}, entries: {}, portfolios: {}, matches: []}; seed(memoryDb); save(); }
+  if (!memoryDb) { memoryDb = {users: {}, entries: {}, portfolios: {}, matches: []}; if (runtime.seed !== false) seed(memoryDb); save(); }
   return memoryDb;
 }
 function save() {
-  try { localStorage.setItem(DB_KEY, JSON.stringify(memoryDb)); } catch (_) {
+  try { storage().setItem(DB_KEY, JSON.stringify(memoryDb)); } catch (_) {
     memoryDb = null;
     throw new HttpError(507, '브라우저에 저장하지 못했어요. 저장 공간과 사이트 데이터 허용 설정을 확인한 뒤 다시 시도해 주세요.');
   }
@@ -65,6 +68,7 @@ const updateUser = (u, fields) => Object.assign(db().users[u], fields);
 
 /* 비밀번호 해시: 데이터가 이 브라우저에만 있으므로 보안용이 아니라 평문 저장을 피하는 정도 */
 function hashPassword(pw, salt) {
+  if (runtime.hashPassword) return runtime.hashPassword(pw);
   salt ||= Math.random().toString(36).slice(2, 10);
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   const s = salt + ':' + pw;
@@ -77,7 +81,7 @@ function hashPassword(pw, salt) {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return `local$${salt}$${(h2 >>> 0).toString(16)}${(h1 >>> 0).toString(16)}`;
 }
-const checkPassword = (pw, stored) => typeof stored === 'string' && hashPassword(pw, stored.split('$')[1]) === stored;
+const checkPassword = (pw, stored) => runtime.checkPassword ? runtime.checkPassword(pw, stored) : typeof stored === 'string' && hashPassword(pw, stored.split('$')[1]) === stored;
 
 // ---------------------------------------------------------------------------
 // 시연 데이터 (처음 열었을 때 한 번)
@@ -85,9 +89,9 @@ const checkPassword = (pw, stored) => typeof stored === 'string' && hashPassword
 
 function seed(d) {
   const t = today();
-  const mkUser = (username, nickname, major, contact, start) => {
+  const mkUser = (username, nickname, major, start) => {
     d.users[username] = {username, password_hash: hashPassword('demo1234'), nickname, age: 23, gender: '응답 안 함',
-      education: '대학교 재학', major, interest: '개발·IT', contact, period_days: 30, start_date: start,
+      education: '대학교 재학', major, interest: '개발·IT', period_days: 30, start_date: start,
       book_color: 'pink', last_note_at: 0, created_at: nowIso()};
     d.entries[username] = {};
   };
@@ -97,9 +101,9 @@ function seed(d) {
       analysis: fallbackAnalysis({interest: '개발·IT'}, text), followups: [], created_at: now, updated_at: now};
   };
   const start = addDays(t, -29);
-  mkUser('demo', '호랑이학생', '컴퓨터융합소프트웨어학과', '오픈채팅: demo-hodam', start);
+  mkUser('demo', '호랑이학생', '컴퓨터융합소프트웨어학과', start);
   DEMO_DIARY.forEach((text, i) => mkEntry('demo', addDays(start, i), text, BOOK_COLORS[i % 7]));
-  mkUser('friend', '세종개발자', '인공지능사이버보안학과', '인스타: @sejong_dev', addDays(t, -5));
+  mkUser('friend', '세종개발자', '인공지능사이버보안학과', addDays(t, -5));
   FRIEND_DIARY.forEach((text, i) => mkEntry('friend', addDays(t, -(5 - i)), text, 'blue'));
   d.matches.push({from_user: 'friend', to_user: 'demo', message: '백엔드 같이 공부하실래요?', status: 'pending'});
 }
@@ -231,7 +235,6 @@ function updateMe(body, user) {
     education: str(body.education).slice(0, 20),
     major: str(body.major).trim().slice(0, 40),
     interest: interest.slice(0, 500),
-    contact: str(body.contact).trim().slice(0, 80),
   };
   if (['age', 'gender', 'education', 'major'].some(k => !fields[k])) throw new HttpError(400, '필수 항목을 입력해 주세요.');
   if (firstTime) {
@@ -394,18 +397,19 @@ function match(_b, user) {
   const received = ms.filter(m => m.to_user === user.username).map(m => {
     const o = users[m.from_user] || {};
     const item = {...card(o), username: m.from_user, message: m.message, status: m.status};
-    if (m.status === 'accepted') item.contact = o.contact ?? null;
+
     return item;
   });
   const accepted = sentList.filter(m => m.status === 'accepted')
-    .map(m => ({...card(users[m.to_user] || {}), contact: users[m.to_user]?.contact ?? null}));
-  return {candidates: candidates.slice(0, 20), sent, received, accepted, has_contact: Boolean(user.contact)};
+    .map(m => card(users[m.to_user] || {}));
+  return {candidates: candidates.slice(0, 20), sent, received, accepted};
 }
 
 function matchRequest(body, user, toUser) {
   if (toUser === user.username) throw new HttpError(400, '자기 자신에게는 요청할 수 없어요.');
   if (!db().users[toUser]) throw new HttpError(404, '사용자를 찾을 수 없어요.');
   if (!db().matches.some(m => m.from_user === user.username && m.to_user === toUser)) {
+    notify(toUser, user, 'request', '열람 신청을 보냈어요.');
     db().matches.push({from_user: user.username, to_user: toUser, message: str(body.message).trim().slice(0, 200), status: 'pending'});
   }
   return {ok: true};
@@ -415,11 +419,75 @@ function matchRespond(body, user, fromUser) {
   if (!['accepted', 'declined'].includes(body.action)) throw new HttpError(400, '잘못된 요청이에요.');
   const m = db().matches.find(x => x.from_user === fromUser && x.to_user === user.username);
   if (!m) throw new HttpError(404, '요청을 찾을 수 없어요.');
+  if (m.status !== 'pending') throw new HttpError(409, '이미 응답한 신청이에요.');
   m.status = body.action;
-  return {ok: true};
+  notify(fromUser, user, body.action, body.action === 'accepted' ? '열람 신청을 수락했어요. 함께 성장해 봐요!' : '이번에는 함께하지 못하지만 다음 이야기를 응원해요.');
+  const room = body.action === 'accepted' ? ensureRoom(fromUser, user.username) : null;
+  return {ok: true, room_id: room?.id || null};
 }
 
 // ---------------------------------------------------------------------------
+// 수신자 소유권을 인증 사용자 기준으로 검사한다.
+function notify(recipient, sender, kind, text) {
+  (db().notifications ||= []).push({id: crypto.randomUUID(), recipient, kind,
+    text: (sender.nickname || sender.username) + '님이 ' + text, created_at: nowIso(), read: false});
+}
+function notifications(_body, user) {
+  const items = (db().notifications || []).filter(n => n.recipient === user.username).reverse();
+  return {items, unread: items.filter(n => !n.read).length};
+}
+function readNotification(body, user, id) {
+  const item = (db().notifications || []).find(n => n.id === id && n.recipient === user.username);
+  if (!item) throw new HttpError(404, '알림을 찾을 수 없어요.');
+  if (typeof body.read !== 'boolean') throw new HttpError(400, '읽음 상태가 필요해요.');
+  item.read = body.read;
+  return {ok: true};
+}
+
+// 두 참가자의 방은 방향에 관계없이 하나만 존재한다. 수락과 같은 저장에 포함된다.
+function ensureRoom(a, b) {
+  const rooms = db().chat_rooms ||= [];
+  let room = rooms.find(r => r.members.includes(a) && r.members.includes(b));
+  if (!room) {room = {id: crypto.randomUUID(), members: [a, b].sort(), messages: [], created_at: nowIso()}; rooms.push(room);}
+  return room;
+}
+function listChats(_body, user) {
+  let changed = false;
+  // 기존에 수락한 매칭도 최초 조회 시 안전하게 방을 연결한다.
+  for (const m of db().matches.filter(m => m.status === 'accepted' && [m.from_user, m.to_user].includes(user.username))) {
+    const before = (db().chat_rooms || []).length;
+    ensureRoom(m.from_user, m.to_user);
+    changed ||= before !== db().chat_rooms.length;
+  }
+  if (changed) save();
+  return {rooms: (db().chat_rooms || []).filter(r => r.members.includes(user.username)).map(r => ({id: r.id,
+    partner: card(db().users[r.members.find(n => n !== user.username)]), created_at: r.created_at,
+    last_message: r.messages.at(-1)?.content || ''}))};
+}
+function ownedRoom(user, id) {
+  const room = (db().chat_rooms || []).find(r => r.id === id && r.members.includes(user.username));
+  if (!room) throw new HttpError(404, '대화방을 찾을 수 없어요.');
+  return room;
+}
+function chatMessages(_body, user, id, before) {
+  const room = ownedRoom(user, id);
+  const all = room.messages.filter(m => !before || m.seq < Number(before));
+  return {messages: all.slice(-50), has_more: all.length > 50};
+}
+function sendMessage(body, user, id) {
+  const room = ownedRoom(user, id);
+  const content = str(body.content).trim();
+  if (!content || content.length > 2000) throw new HttpError(400, '메시지는 1~2,000자로 적어 주세요.');
+  if (!/^[a-f0-9-]{36}$/.test(body.client_id || '')) throw new HttpError(400, '메시지 식별자를 확인해 주세요.');
+  const old = room.messages.find(m => m.sender === user.username && m.client_id === body.client_id);
+  if (old) return {message: old};
+  if (room.messages.filter(m => m.sender === user.username && Date.now() - Date.parse(m.created_at) < 60000).length >= 30) throw new HttpError(429, '대화가 너무 빨라요. 잠시 후 다시 보내 주세요.');
+  const message = {seq: (room.messages.at(-1)?.seq || 0) + 1, sender: user.username,
+    content, client_id: body.client_id, created_at: nowIso()};
+  room.messages.push(message);
+  return {message};
+}
+
 // 라우팅
 // ---------------------------------------------------------------------------
 
@@ -441,6 +509,12 @@ const ROUTES = [
   ['POST', '/api/portfolios/final', makeFinal, true],
   ['GET', '/api/portfolios/(\\w+)', getPortfolio, true],
   ['POST', '/api/note', findNote, true],
+  ['GET', '/api/notifications', notifications, true],
+  ['PUT', '/api/notifications/([a-f0-9-]{36})', readNotification, true],
+  ['GET', '/api/chats', listChats, true],
+  ['GET', '/api/chats/([a-f0-9-]{36})/messages', chatMessages, true],
+  ['GET', '/api/chats/([a-f0-9-]{36})/messages/before/([0-9]+)', chatMessages, true],
+  ['POST', '/api/chats/([a-f0-9-]{36})/messages', sendMessage, true],
   ['GET', '/api/match', match, true],
   ['POST', `/api/match/respond/${NAME}`, matchRespond, true],
   ['POST', `/api/match/${NAME}`, matchRequest, true],
