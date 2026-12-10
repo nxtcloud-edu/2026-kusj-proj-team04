@@ -102,3 +102,7 @@
   - 변경 파일: frontend/public/assets/character/hodam_*.png (8종), frontend/src/style.css(.hodam .char 140→200px·모바일 90→130px, .reminder img 72→96px, .thinking img 110→160px, .map .player 8.3%→14.4%)
   - 검증 결과: 반투명 얼룩(알파 64 이하) 제거, 이마~눈 높이 머리 너비를 220px로 맞춰 7장을 같은 424×328 캔버스에 발끝 아래·머리 가운데로 정렬, 256색으로 저장. 캐릭터 폴더 8.9MB → 124KB(장당 8~17KB). avatar는 새 idle 얼굴로 128×108. npm run build 성공(이미지 버전 f10e71eb). 로컬 미리보기 로비에서 idle과 wave의 화면 위치·크기가 같음(128×99), 말풍선 호담 200×155 표시 확인.
   - 배포 영향 및 후속 작업: 그림 원본(1024px)은 커밋 f9d0ef4에 남아 있음. 그림을 다시 바꿀 때는 같은 캔버스 기준으로 맞춰야 화면 크기가 일정함.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 로비에서 호담이 책상 뒤에 있어도 앞에 그려지는 문제 수정
+  - 변경 파일: frontend/public/assets/backgrounds/fg_library_desk.png·fg_library_stools.png(배경에서 오려 낸 책상·의자, 가장자리에서 이어진 바닥·카펫만 투명 처리), frontend/src/pages/library.js(앞 레이어 img 추가), frontend/src/walk.js(.fg 위치·z-index = 아래 가장자리 y), frontend/src/style.css(.map .fg), README.md
+  - 검증 결과: npm run build 성공. 로컬 미리보기 로비에서 호담 발 y=620(책상 뒤)일 때 몸이 책상·책·램프에 가려지고 얼굴만 보임, y=720(책상 앞)일 때 책상 위로 보임. 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 앞마당(나무·가로등·벤치)은 아직 같은 처리가 없음.

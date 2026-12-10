@@ -38,6 +38,8 @@ app.innerHTML = `
     <div class="map" id="map" tabindex="0" aria-label="도서관 로비. 방향키나 WASD로 걷고, 스페이스나 엔터로 들어가요. 바닥을 눌러 이동할 수도 있어요.">
       ${spots.map(([r, z, href, label]) => `<a class="spot" data-rect="${r}" ${z ? `data-zone="${z}"` : ''} href="${href}" data-label="${label}"></a>`).join('')}
       <img class="player" id="player" src="${asset('character/hodam_idle.png')}" alt="호담 (나)">
+      <img class="fg" src="${asset('backgrounds/fg_library_desk.png')}" data-rect="610,465,835,695" alt="">
+      <img class="fg" src="${asset('backgrounds/fg_library_stools.png')}" data-rect="650,750,795,805" alt="">
       <div class="spot-tip" id="spot-tip" hidden></div>
     </div>
     <div class="map-help">

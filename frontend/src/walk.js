@@ -32,6 +32,16 @@ export function initWalk(map, options = {}) {
     return {el, r, z, label: el.dataset.label, href: el.getAttribute('href')};
   });
 
+  // 앞 레이어: 배경에서 오려 낸 가구. 아래 가장자리(y)가 캐릭터 발보다 아래면 캐릭터를 가린다.
+  for (const el of map.querySelectorAll('.fg')) {
+    const [x1, y1, x2, y2] = rectOf(el.dataset.rect);
+    Object.assign(el.style, {
+      left: (x1 / W * 100) + '%', top: (y1 / H * 100) + '%',
+      width: ((x2 - x1) / W * 100) + '%', height: ((y2 - y1) / H * 100) + '%',
+      zIndex: y2,
+    });
+  }
+
   // 위치 기억 (같은 탭 안에서만)
   const storageKey = options.storageKey || 'hodam-pos';
   let pos = options.start || {x: 720, y: 900};

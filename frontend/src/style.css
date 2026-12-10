@@ -234,6 +234,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
   position: absolute; width: 14.4%; image-rendering: pixelated; pointer-events: none;
   transform: translate(-50%, -100%); z-index: 5; transition: none;
 }
+.map .fg { position: absolute; image-rendering: pixelated; pointer-events: none; }
 .map .player.walk { animation: walk .32s steps(2) infinite; }
 .map .player.flip { transform: translate(-50%, -100%) scaleX(-1); }
 @keyframes walk { 50% { margin-top: -1.2%; } }
