@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const pages = ['index', 'entrance', 'setup', 'library', 'shelf', 'write', 'portfolio', 'book', 'match'];
+const pages = ['index', 'entrance', 'setup', 'library', 'shelf', 'write', 'portfolio', 'book', 'match', 'chat'];
 
 /* public/assets 파일 내용으로 만든 짧은 버전값.
  * 이미지는 파일 이름이 그대로라 브라우저가 예전 그림을 캐시에서 계속 쓴다.

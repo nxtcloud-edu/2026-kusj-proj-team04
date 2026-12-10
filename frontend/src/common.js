@@ -1,9 +1,10 @@
 /* 모든 화면이 함께 쓰는 도우미: API 호출, 로그인 토큰, 상단 메뉴, 토스트, 작성 알림 */
 import './style.css';
+import {initNotifications} from './notifications.js';
 
-// 별도 서버 없이 브라우저 안에서 동작한다 (src/local/server.js, 데이터는 localStorage).
-// AI 분석만 Lambda 로 보낸다 (src/local/ai.js).
-const TOKEN_KEY = 'kyunghum-token';
+// VITE_API_URL 설정 시 Node 서버(SQLite/서버 세션)를 사용한다.
+// 미설정 시 기존 localStorage 단독 모드를 보존한다.
+const TOKEN_KEY = import.meta.env.VITE_API_URL ? 'kyunghum-server-token-' + new URL(import.meta.env.VITE_API_URL, location.origin).origin : 'kyunghum-token';
 let memoryToken = null;
 
 // 그림이 바뀌면 주소도 바뀌도록 빌드 버전을 붙인다. (vite.config.js의 assetVersion)
@@ -32,8 +33,17 @@ export const param = name => new URLSearchParams(location.search).get(name);
 export async function api(path, body, method) {
   const token = getToken();
   const verb = method || (body === undefined ? 'GET' : 'POST');
-  const {handle} = await import('./local/server.js');
-  const res = await handle(verb, path, body === undefined ? {} : JSON.parse(JSON.stringify(body)), token);
+  const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+  let res;
+  if (base) {
+    const response = await fetch(base + path, {method: verb,
+      headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})},
+      body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(90000)});
+    res = {status: response.status, data: await response.json()};
+  } else {
+    const {handle} = await import('./local/server.js');
+    res = await handle(verb, path, body === undefined ? {} : JSON.parse(JSON.stringify(body)), token);
+  }
   const data = res.data || {};
   if (res.status === 401 && path !== '/api/login') {
     setToken(null);
@@ -81,14 +91,15 @@ export async function boot(active, {setup = true} = {}) {
   const me = await api('/api/me');
   if (setup && !me.user.period_days) { go('setup'); return stop(); }
   renderTopbar(active);
-  startReminder(me);
+  initNotifications(me.reminder);
+  if (active === 'library') document.body.classList.add('library-arrival');
   return me;
 }
 
 function renderTopbar(active) {
   const items = [
     ['library', 'home', '로비'], ['shelf', 'bookshelf', '책장'], ['portfolio', 'book', '포트폴리오'],
-    ['match', 'people', '매칭'], ['setup', 'pencil', '내 정보'],
+    ['match', 'people', '매칭'], ['chat', 'people', '대화방'], ['setup', 'pencil', '내 정보'],
   ];
   const header = document.createElement('header');
   header.className = 'topbar';
@@ -100,34 +111,7 @@ function renderTopbar(active) {
     </nav>
     <button class="bell" id="bell" type="button" title="작성 알림"><img class="pixel" src="${asset('icons/32/icon_bell.png')}" alt="알림"><span class="dot"></span></button>`;
   document.body.prepend(header);
-  header.querySelector('#logout').addEventListener('click', e => { e.preventDefault(); setToken(null); go('index'); });
-}
-
-/* 작성 독촉 알림: 종 아이콘 + 브라우저 알림 */
-function startReminder(me) {
-  const bell = document.getElementById('bell');
-  if (!bell) return;
-  let last = me.reminder || null;
-  const apply = (notify) => {
-    bell.classList.toggle('on', !!last);
-    bell.title = last ? last.text : (me.progress ? '오늘 일기를 썼어요!' : '작성 기간을 정하면 알림을 보내 드려요.');
-    if (last && notify && 'Notification' in window && Notification.permission === 'granted') {
-      const key = 'hodam-notified-' + new Date().toDateString() + '-' + last.level;
-      let seen = false;
-      try { seen = !!localStorage.getItem(key); localStorage.setItem(key, '1'); } catch (_) { /* 무시 */ }
-      if (!seen) new Notification('경험 도서관 · 호담', {body: last.text, icon: asset('character/hodam_avatar.png')});
-    }
-  };
-  bell.addEventListener('click', async () => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      try { await Notification.requestPermission(); } catch (_) { /* 무시 */ }
-    }
-    toast(last ? last.text : '오늘 일기를 이미 썼어요. 멋져요! 🐯', 4000);
-  });
-  apply(true);
-  setInterval(async () => {
-    try { last = (await api('/api/me')).reminder || null; apply(true); } catch (_) { /* 무시 */ }
-  }, 30 * 60 * 1000);
+  header.querySelector('#logout').addEventListener('click', async e => { e.preventDefault(); try { if (import.meta.env.VITE_API_URL) await api('/api/logout', {}); setToken(null); go('index'); } catch (err) { toast(err.message); } });
 }
 
 /* 쪽지 발견 → 중간 포트폴리오 */

@@ -1,3 +1,5 @@
+import {talk} from '../dialogue.js';
+import {encounter} from '../activity.js';
 import {BOOK_COLORS, api, asset, boot, discoverNote, esc, go, hodam, link, showFlash} from '../common.js';
 
 const me = await boot('shelf');
@@ -16,8 +18,9 @@ const slots = Array.from({length: prog.period}, (_, i) => {
   return {date: iso, day: i + 1, entry: byDate[iso], future: iso > today};
 });
 // 이스터에그: 작성한 책들 사이 어딘가에 쪽지가 숨는다
+const greeting = encounter(u.username, entries, today);
 let noteSlot = -1;
-if (me.note) {
+if (me.note || greeting) {
   const written = slots.map((s, i) => s.entry ? i : -1).filter(i => i >= 0);
   if (written.length) noteSlot = written[(prog.written * 7) % written.length];
 }
@@ -97,4 +100,7 @@ document.getElementById('pull-today')?.addEventListener('click', () => {
   if (slot) { slot.scrollIntoView({block: 'center'}); pull(slot); } else go('write', {date: today, color});
 });
 const note = document.getElementById('hidden-note');
-if (note) note.addEventListener('click', () => discoverNote(note));
+if (note) note.addEventListener('click', () => {
+  if (greeting && !note.dataset.greeted) {note.dataset.greeted = 'true'; talk([greeting, ...(me.note ? ['쪽지에 지금까지의 이야기를 묶어 두었어요. 대화를 마치고 쪽지를 한 번 더 눌러 펼쳐 보세요.'] : [])]); if (!me.note) note.classList.add('found');}
+  else if (me.note) discoverNote(note);
+});

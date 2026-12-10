@@ -1,3 +1,4 @@
+import {initWorld} from '../world.js';
 import {api, asset, boot, esc, hodam, link, makeFinalPortfolio, progressBar, showFlash} from '../common.js';
 import {initWalk} from '../walk.js';
 
@@ -92,3 +93,5 @@ showFlash(document.getElementById('flash'));
 initWalk(document.getElementById('map'));
 const mk = document.getElementById('make-final');
 if (mk) mk.addEventListener('click', () => makeFinalPortfolio(mk));
+
+initWorld();

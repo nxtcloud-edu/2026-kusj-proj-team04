@@ -7,3 +7,8 @@ data/
 *.db
 *.zip
 .claude/
+
+node_modules/
+frontend/dist/
+*.db-shm
+*.db-wal

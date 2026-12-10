@@ -438,3 +438,77 @@ kbd { font-family: inherit; border: 2px solid var(--ink); border-bottom-width: 3
 .courtyard-title > span {color:var(--burgundy);font-weight:bold;letter-spacing:.15em;}
 .courtyard-title h1 {font-size:clamp(1.2rem,3vw,1.8rem);margin:6px 0;}
 .courtyard-title p {margin:0;}.courtyard-caption {text-align:center;font-size:.9rem;}
+/* 호담의 안내와 도서관 소식함: 기존 9-slice 프레임·Mona12·크림/버건디 재사용 */
+.hodam-conversation {position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:min(880px,calc(100% - 24px));z-index:3500;display:flex;align-items:end;gap:8px;animation:conversation-in .22s ease-out;filter:drop-shadow(0 8px 12px #34263240)}
+.hodam-conversation .dialog {flex:1;min-width:0}
+.conversation-character {width:clamp(80px,20vw,176px);flex-shrink:0}
+.conversation-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.conversation-head button {min-width:44px;min-height:44px}
+.conversation-text {min-height:4.8em;cursor:pointer;white-space:pre-wrap;overflow-wrap:anywhere}
+.hodam-conversation.leaving {opacity:0;transition:opacity .18s}
+.card-help {display:flex;margin:0 auto 12px}
+.notification-box {position:fixed;right:12px;top:88px;width:min(410px,calc(100vw - 24px));max-height:75dvh;overflow:auto;z-index:1000;filter:drop-shadow(4px 6px 5px #34263240)}
+.notification-box[hidden] {display:none}
+.notification-letter {padding:12px 4px;border-bottom:2px dashed var(--wood);border-left:4px solid var(--burgundy);padding-left:12px;margin-top:12px;background:var(--cream)}
+.notification-letter p {margin:0 0 8px;overflow-wrap:anywhere}
+.notification-letter.read {border-left-color:var(--wood);background:var(--wall)}
+.notification-letter small {color:var(--muted)}
+.bell .dot {width:auto;min-width:20px;height:auto;line-height:1.3;font:700 12px var(--sans);padding:0 3px;color:var(--ink);right:-8px;top:-5px}
+.bell.on .dot {animation:none}
+.library-arrival #app {animation:library-arrival .55s ease-out}
+@keyframes conversation-in {from {opacity:0;translate:0 16px} to {opacity:1;translate:0 0}}
+@keyframes library-arrival {from {opacity:0;transform:translateY(7px)} to {opacity:1;transform:translateY(0)}}
+/* 기존 배경 좌표에 맞춘 유리창. 창틀 밖으로 움직임이 새지 않는다. */
+:root {--world-sky:#bfe2f4;--world-horizon:#e7f1e7;--world-leaf:#f2c0cd;--world-tint:transparent}
+:root[data-season=summer] {--world-leaf:#73a96b;--world-sky:#a9d9f3;--world-horizon:#dbf1eb}
+:root[data-season=autumn] {--world-leaf:#d89c62;--world-horizon:#f4dfbf}
+:root[data-season=winter] {--world-leaf:#e1e9eb;--world-sky:#c7dce7;--world-horizon:#f3f1ed}
+:root[data-phase=dawn] {--world-sky:color-mix(in srgb,#666e9b calc((1 - var(--dawn-light)) * 100%),#efd2c6);--world-horizon:#f4d7c5;--world-tint:#a291c52b}
+:root[data-phase=morning] {--world-tint:#fff1bf18}
+:root[data-phase=evening] {--world-sky:#dba3a1;--world-horizon:#f4cd9f;--world-tint:#b86f5f38}
+:root[data-phase=night] {--world-sky:#303d61;--world-horizon:#687791;--world-tint:#19223e88}
+.living-window {position:absolute;top:4.167%;width:14.236%;height:19.27%;overflow:hidden;pointer-events:none;background:linear-gradient(var(--world-sky),var(--world-horizon));z-index:0;transition:background 2s}
+.window-cross {position:absolute;inset:0;background:linear-gradient(to right,transparent 48.8%,#fbf6ee 48.8% 53.6%,transparent 53.6%),linear-gradient(to bottom,transparent 48.6%,#fbf6ee 48.6% 51.4%,transparent 51.4%);z-index:5}
+.world-cloud {position:absolute;width:29%;height:7%;background:#fff9;clip-path:polygon(0 50%,20% 50%,20% 15%,65% 15%,65% 0,85% 0,85% 50%,100% 50%,100% 100%,0 100%);animation:cloud-drift 86s linear infinite;will-change:transform}
+.world-cloud.c1 {top:16%;animation-delay:-24s}.world-cloud.c2 {top:31%;width:38%;animation-duration:121s;animation-delay:-80s;opacity:.6}.world-cloud.c3 {top:8%;width:20%;animation-duration:147s;animation-delay:-48s}
+@keyframes cloud-drift {from {transform:translateX(-150%)} to {transform:translateX(550%)}}
+.world-tree {position:absolute;bottom:-4%;width:66%;height:39%;background:var(--world-leaf);clip-path:polygon(0 100%,0 55%,10% 55%,10% 35%,25% 35%,25% 15%,40% 15%,40% 0,60% 0,60% 15%,75% 15%,75% 35%,90% 35%,90% 55%,100% 55%,100% 100%);box-shadow:inset 0 -12px #34263218}
+.world-tree.t1 {left:15%}.world-tree.t2 {left:57%;height:29%}
+.world-moon {display:none;position:absolute;right:18%;top:14%;width:9%;aspect-ratio:1;background:#f6e6b5;box-shadow:3px 0 #f6e6b5,-3px 0 #f6e6b5,0 3px #f6e6b5,0 -3px #f6e6b5}
+.world-stars {display:none;position:absolute;inset:0;background:radial-gradient(circle at 15% 16%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 55% 29%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 34% 40%,#fff9 0 1px,transparent 2px);animation:stars-breathe 8s ease-in-out infinite alternate}
+[data-phase=night] .world-moon,[data-phase=night] .world-stars {display:block}
+[data-phase=night] .world-cloud {opacity:.22}
+@keyframes stars-breathe {to {opacity:.45}}
+.world-veil {position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--world-tint);transition:background 3s;mix-blend-mode:multiply}
+.scene.entrance {isolation:isolate}.scene.entrance>.world-veil {z-index:-1}
+[data-phase=night] .map.outdoor .world-veil:after {content:'';position:absolute;inset:0 0 88%;background:radial-gradient(circle at 12% 10%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 78% 8%,#fff9 0 1px,transparent 2px)}
+@media(max-width:600px) {.hodam-conversation {bottom:12px;gap:0}.conversation-character {width:68px;margin-right:-8px}.hodam-conversation .dialog {border-width:22px;border-image-width:22px}.conversation-text {font-size:.92rem;min-height:6.4em}.notification-box {top:116px}.conversation-head {gap:4px}}
+@media(prefers-reduced-motion:reduce) {.world-cloud,.world-stars,.library-arrival #app,.hodam-conversation {animation:none!important}.world-cloud.c1 {transform:translateX(90%)}.world-cloud.c2 {transform:translateX(180%)}.world-cloud.c3 {transform:translateX(290%)}.hodam-conversation.leaving,.world-veil {transition:none}.bell.on .dot {animation:none}}
+@media print {.hodam-conversation,.notification-box {display:none!important}}
+.card-wrap {flex-wrap:wrap;gap:12px;align-items:flex-start}
+.card-help {align-self:flex-start;flex:0 0 auto;margin:0;min-height:44px}
+@media(max-width:600px) {
+ .topbar {display:grid;grid-template-columns:1fr 44px;gap:4px;padding:6px 12px}
+ .topbar .brand {grid-column:1;grid-row:1;font-size:1rem}
+ .topbar .bell {grid-column:2;grid-row:1}
+ .topbar nav {grid-column:1 / -1;grid-row:2;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;width:100%;margin:0;padding-bottom:2px}
+ .topbar nav a {white-space:nowrap;flex-shrink:0;padding:4px;font-size:.82rem}
+ .topbar nav img {width:20px;height:20px}
+ .notification-box {top:104px}
+ .card-help {margin:0 auto}
+}
+.world-veil {mix-blend-mode:normal}
+[data-phase=night] .map.outdoor .world-veil:before {content:'';position:absolute;top:2%;right:9%;width:1.8%;aspect-ratio:1;background:#f6e6b5;box-shadow:3px 0 #f6e6b5,-3px 0 #f6e6b5,0 3px #f6e6b5,0 -3px #f6e6b5}
+.match-letter textarea {display:block;width:100%;font:inherit;resize:vertical;background:var(--cream);border:2px solid var(--wood);padding:8px;margin-top:6px}
+.match-card button[hidden] {display:none}
+.chat-layout {display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}
+.chat-room {display:block;width:100%;text-align:left;background:var(--cream);color:var(--ink);font:inherit;border:2px solid var(--wood);padding:12px;margin:8px 0;cursor:pointer;overflow-wrap:anywhere}
+.chat-room[aria-pressed=true] {border-color:var(--burgundy);background:var(--pink-soft)}
+.chat-room small {display:block;color:var(--muted)}
+.chat-desk {min-width:0}.chat-messages {height:360px;overflow:auto;border:2px solid var(--wood);background:var(--wall);padding:12px;overscroll-behavior:contain}
+.chat-letter {max-width:88%;width:fit-content;background:var(--cream);border:2px solid var(--wood);padding:8px 12px;margin:8px 0;overflow-wrap:anywhere}
+.chat-letter.mine {margin-left:auto;background:var(--pink-soft);border-color:var(--burgundy)}
+.chat-letter p {white-space:pre-wrap;margin:4px 0}.chat-letter time {font-size:.75rem;color:var(--muted)}
+#chat-content {width:100%;font:inherit;padding:10px;resize:vertical;border:2px solid var(--wood);background:var(--cream)}
+.conversation-head {flex-wrap:wrap}
+@media(max-width:650px) {.chat-layout {grid-template-columns:1fr}.chat-messages {height:42dvh;min-height:220px}.chat-layout aside {max-height:180px;overflow:auto}}

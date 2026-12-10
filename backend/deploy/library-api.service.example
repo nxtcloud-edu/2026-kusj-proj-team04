@@ -1,0 +1,23 @@
+# Template only: replace ALL __...__ placeholders with verified server values.
+# Preserve an existing process manager instead of installing a second service.
+# Not installed or executed by Codex. Review and approve service changes first.
+[Unit]
+Description=Experience Library API
+After=network.target
+
+[Service]
+Type=simple
+User=__RUN_AS_USER__
+WorkingDirectory=__REPO_ROOT__/backend
+EnvironmentFile=__REPO_ROOT__/backend/.env
+ExecStart=__NODE_BIN__ --env-file=.env server.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

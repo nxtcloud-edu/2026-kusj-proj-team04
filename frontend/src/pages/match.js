@@ -1,4 +1,4 @@
-import {api, boot, esc, hodam, link, toast} from '../common.js';
+import {api, boot, esc, hodam, toast, go, link} from '../common.js';
 
 await boot('match');
 const app = document.getElementById('app');
@@ -9,8 +9,7 @@ async function render() {
   app.innerHTML = `
   <div class="container">
     <section class="window">
-      ${hodam('wave', '관심 분야와 일기 키워드가 비슷한 이용자를 모았어요. 함께 프로젝트를 해 보고 싶다면 <b>열람 신청</b>을 보내 보세요! 상대가 수락하면 서로의 연락처가 공개돼요.')}
-      ${m.has_contact ? '' : `<p class="flash mt">연락처가 비어 있어요. <a href="${link('setup')}">내 정보</a>에서 입력해 두면 매칭 후 상대가 연락할 수 있어요.</p>`}
+      ${hodam('wave', '관심 분야와 일기 키워드가 비슷한 이용자를 모았어요. 함께 프로젝트를 해 보고 싶다면 <b>열람 신청</b>을 보내 보세요! 수락하면 둘만의 대화방이 자동으로 열려요. 연락처를 나누지 않고 여기서 이야기해 보세요.')}
 
       ${m.received.length ? `<h2 class="mt">받은 신청</h2><div class="match-list">${m.received.map(r => `
         <div class="match-card" data-from="${esc(r.username)}">
@@ -19,14 +18,14 @@ async function render() {
           ${r.message ? `<p>“${esc(r.message)}”</p>` : ''}
           ${r.status === 'pending'
             ? '<div class="btn-row"><button class="btn sage" data-act="accepted">수락</button><button class="btn secondary" data-act="declined">거절</button></div>'
-            : r.status === 'accepted' ? `<p>✅ 수락함 · 연락처: <b>${esc(r.contact || '(미입력)')}</b></p>` : '<p class="muted">거절함</p>'}
+            : r.status === 'accepted' ? `<p>✅ 수락함 · 도서관 알림함에 소식을 전했어요.</p>` : '<p class="muted">거절함</p>'}
         </div>`).join('')}</div>` : ''}
 
       ${m.accepted.length ? `<h2 class="mt">성사된 매칭</h2><div class="match-list">${m.accepted.map(a => `
         <div class="match-card"><h3>${esc(a.nickname)}</h3><p class="muted" style="margin:0">${esc(a.interest || '-')}</p>
-        <p>연락처: <b>${esc(a.contact || '(미입력)')}</b></p></div>`).join('')}</div>` : ''}
+        <p>함께 성장할 동료가 되었어요. 아래 대화하기에서 이야기해 보세요.</p></div>`).join('')}</div>` : ''}
 
-      <h2 class="mt">나와 비슷한 이용자</h2>
+      <p class="mt"><a class="btn sage" href="${link('chat')}">동료와 대화하기 →</a></p><h2 class="mt">나와 비슷한 이용자</h2>
       ${m.candidates.length ? `<div class="match-list">${m.candidates.map(c => `
         <div class="match-card">
           <span class="score">${c.score}%</span>
@@ -41,15 +40,21 @@ async function render() {
     </section>
   </div>`;
 
-  app.querySelectorAll('button[data-to]').forEach(b => b.addEventListener('click', async () => {
-    const message = prompt(`${b.dataset.name}님에게 보낼 한마디 (선택)`, '같이 프로젝트 해 보실래요?');
-    if (message === null) return;
-    try { await api(`/api/match/${encodeURIComponent(b.dataset.to)}`, {message}); toast('신청을 보냈어요!'); render(); }
-    catch (e) { toast(e.message); }
+  app.querySelectorAll('button[data-to]').forEach(b => b.addEventListener('click', () => {
+    const form = document.createElement('form');
+    form.className = 'match-letter mt';
+    form.innerHTML = '<label>동료에게 남길 한마디 (선택)<textarea name="message" maxlength="200" rows="3">같이 프로젝트 해 보실래요?</textarea></label><div class="btn-row"><button class="btn" type="submit">신청 전하기</button><button class="btn secondary" type="button" data-cancel>접어 두기</button></div>';
+    b.hidden = true; b.after(form); form.querySelector('textarea').focus();
+    form.querySelector('[data-cancel]').onclick = () => {form.remove(); b.hidden = false; b.focus();};
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); const submit = form.querySelector('[type=submit]'); submit.disabled = true;
+      try {await api('/api/match/' + encodeURIComponent(b.dataset.to), {message: form.elements.message.value}); toast('사서의 소식함으로 신청을 전했어요!'); await render();}
+      catch (err) {toast(err.message); submit.disabled = false;}
+    });
   }));
   app.querySelectorAll('[data-from] button[data-act]').forEach(b => b.addEventListener('click', async () => {
     const from = b.closest('[data-from]').dataset.from;
-    try { await api(`/api/match/respond/${encodeURIComponent(from)}`, {action: b.dataset.act}); render(); }
+    try { const result = await api(`/api/match/respond/${encodeURIComponent(from)}`, {action: b.dataset.act}); if (result.room_id) go('chat', {room: result.room_id}); else await render(); }
     catch (e) { toast(e.message); }
   }));
 }
