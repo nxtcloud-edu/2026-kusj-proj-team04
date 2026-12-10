@@ -109,6 +109,8 @@
   .tab[aria-selected="true"]{background:var(--crimson);color:#fff}
   .viewer{border:3px solid var(--line);border-radius:0 14px 14px 14px;background:#fffdf8;padding:16px;box-shadow:6px 6px 0 var(--line)}
   .viewer img{border:2px solid var(--line);border-radius:8px;width:100%}
+  #shot{display:block;height:auto;transition:opacity .2s}
+  #shot.fade{opacity:0}
   .viewer .cap{display:flex;gap:14px;align-items:center;margin-top:14px}
   .viewer .cap img{width:64px;border:none}
   .viewer .cap p{font-size:15.5px}
@@ -284,15 +286,15 @@
     <p class="sub">고려대학교 세종캠퍼스 학술정보원을 픽셀 아트로 옮긴 2D 도서관에서 모든 기록이 이루어져요.</p>
 
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-i="0">🏛 도서관 홈</button>
+      <button class="tab" role="tab" aria-selected="true" data-i="0">🏛 도서관 로비</button>
       <button class="tab" role="tab" aria-selected="false" data-i="1">✏️ 일기 쓰기</button>
       <button class="tab" role="tab" aria-selected="false" data-i="2">📊 하루 요약</button>
     </div>
     <div class="viewer">
-      <img id="shot" src="/intro-assets/screen-home.jpg" alt="경험 도서관 홈 화면">
+      <img id="shot" src="/intro-assets/screen-home.jpg" alt="경험 도서관 로비 화면">
       <div class="cap">
         <img id="capImg" class="pix-img" src="/intro-assets/hodam-stand.png" alt="">
-        <p id="capText"><b>도서관 홈</b> · 남은 작성 기간과 기록 진행도를 확인하고, 일기가 없는 날에는 호담이 해 볼 만한 활동을 제안해요.</p>
+        <p id="capText"><b>도서관 로비</b> · 픽셀 아트로 옮긴 학술정보원 안을 호담이와 함께 걸어 다녀요. 방향키나 WASD로 움직이고, 책장·책상·계단에 다가가 들어갈 수 있어요.</p>
       </div>
     </div>
   </div>
@@ -391,19 +393,19 @@
 <script>
   // 화면 미리보기 탭
   const shots=[
-    {src:"screen-home.jpg",pose:"stand",alt:"경험 도서관 홈 화면",
-     text:"<b>도서관 홈</b> · 남은 작성 기간과 기록 진행도를 확인하고, 일기가 없는 날에는 호담이 해 볼 만한 활동을 제안해요."},
+    {src:"screen-home.jpg",pose:"stand",alt:"경험 도서관 로비 화면",
+     text:"<b>도서관 로비</b> · 픽셀 아트로 옮긴 학술정보원 안을 호담이와 함께 걸어 다녀요. 방향키나 WASD로 움직이고, 책장·책상·계단에 다가가 들어갈 수 있어요."},
     {src:"screen-diary.jpg",pose:"study",alt:"일기 쓰기 화면",
-     text:"<b>일기 쓰기</b> · 책을 펼친 듯한 화면에 오늘의 경험을 적어요. 사진, 파일, 태그도 붙일 수 있어요."},
-    {src:"screen-summary.jpg",pose:"point",alt:"오늘의 일기 요약 화면",
-     text:"<b>하루 요약</b> · 오늘 한 일, 주요 키워드, 관심 분야 분석, 다음에 해 볼 활동까지 호담이 정리해 줘요."}
+     text:"<b>일기 쓰기</b> · 책을 펼친 왼쪽 쪽에 오늘의 경험을 적어요. 무엇을·왜·어떻게·결과를 적을수록 좋아요. 다 쓰면 <b>책 덮고 호담이에게 맡기기</b>를 눌러요."},
+    {src:"screen-summary.jpg",pose:"point",alt:"호담의 하루 요약 화면",
+     text:"<b>하루 요약</b> · 호담이 관심 분야를 중심으로 하루를 요약하고 역량·키워드를 뽑아요. 기록이 부족하면 질문하고, 해 볼 만한 활동도 추천해요."}
   ];
   const tabs=document.querySelectorAll(".tab"), shot=document.getElementById("shot"),
         capImg=document.getElementById("capImg"), capText=document.getElementById("capText");
   tabs.forEach(t=>t.addEventListener("click",()=>{
     const s=shots[t.dataset.i];
     tabs.forEach(x=>x.setAttribute("aria-selected",x===t));
-    shot.src="/intro-assets/"+s.src; shot.alt=s.alt;
+    shot.classList.add("fade"); setTimeout(()=>{shot.src="/intro-assets/"+s.src; shot.alt=s.alt;},120); shot.onload=()=>shot.classList.remove("fade");
     capImg.src="/intro-assets/hodam-"+s.pose+".png"; capText.innerHTML=s.text;
   }));
 
