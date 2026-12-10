@@ -70,3 +70,7 @@
   - 변경 파일: frontend/src/local/server.js(AI 응답 후 저장소 다시 읽기, POST /api/demo/reset), frontend/src/local/ai.js(키워드 단어 단위 매칭·제외어, 조사, 성과 표현 추가, 대표 경험 고르게 선택), frontend/src/pages/index.js(시연 계정 안내·초기화 버튼, 아이디 안내 문구), frontend/src/pages/library.js(책 꺼내기·오늘 일기 쓰기 → 오늘 일기, 배지는 개발 서버에서만), frontend/src/pages/book.js·summary.js(개발자 안내는 개발 서버에서만), frontend/src/common.js(설정 전 이동 시 오류 대신 멈춤), frontend/src/style.css(text-btn, #card 여백), README.md
   - 검증 결과: npm run build 성공, 빌드 번들에 개발자용 문구 없음. 로컬 미리보기에서 시연 계정 초기화(demo 30편·포트폴리오 2권 → 29편·0권, visitor 계정 유지), 한글 아이디 안내 문구, 아이디 고친 뒤 가입 성공, 설정 전 책장 접근 시 새 콘솔 오류 없음, 로비 버튼 → write.html?date=오늘, "시연했다" 성과 인식, 최종 포트폴리오에서 공공·사회 오탐 없음·조사 정상·대표 경험 11-11~12-10 고르게, 대출증 보기 위치 확인. 기존 demo 일기의 요약은 초기화해야 새 규칙으로 다시 만들어짐.
   - 배포 영향 및 후속 작업: 저장 형식 변경 없음, 기존 계정 영향 없음. 운영 반영은 KIRO_DEPLOY.md 절차로 npm run deploy 사용(HTML no-cache). 남은 문제: 로그인마다 앞마당 거치기(의도된 연출), AI 대기 시간, 운영 Cache-Control 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 뒤로가기 캐릭터 모습·로비 카펫 겹침 수정
+  - 변경 파일: frontend/src/walk.js(뒤로가기로 페이지가 복원될 때 pageshow에서 캐릭터를 기본 모습으로, 이동 키·목적지 초기화), frontend/public/assets/backgrounds/bg_library_hall.png(카펫이 덮은 가운데 책장 두 개의 아래 모서리를 같은 모양 책장 픽셀로 다시 그림), README.md
+  - 검증 결과: npm run build 성공. 로컬 미리보기에서 앞마당 → 도서관 입장 → 뒤로가기 후 hodam_idle.png 확인, 복원(persisted) pageshow 재현 시 hodam_wave → hodam_idle 확인. 로비 화면에서 카펫이 책장 뒤에 보임.
+  - 배포 영향 및 후속 작업: 저장 데이터 영향 없음. 배경 PNG는 1주 캐시라 재배포 직후 예전 그림이 보이면 새로고침.

@@ -80,12 +80,22 @@ export function initWalk(map, options = {}) {
     }
   }
 
+  const setPose = name => { player.src = player.src.replace(/hodam_\w+\.png/, `hodam_${name}.png`); };
+
   function enter(spot) {
     if (!spot) return;
     try { sessionStorage.setItem(storageKey, JSON.stringify(pos)); } catch (_) { /* 무시 */ }
-    player.src = player.src.replace(/hodam_\w+\.png/, 'hodam_wave.png');
+    setPose('wave');
     setTimeout(() => { location.href = spot.href; }, 180);
   }
+
+  // 뒤로가기로 돌아오면 브라우저가 들어갈 때의 화면(손 흔드는 호담)을 그대로 보여 주므로 처음 상태로 되돌린다.
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    setPose('idle');
+    keys.clear();
+    target = null;
+  });
 
   // 장소 앞에서 설 자리: 영역 아래쪽 가운데에서 가장 가까운 빈 바닥
   function standPoint(spot) {
