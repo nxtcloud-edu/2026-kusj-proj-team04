@@ -150,3 +150,49 @@ This repository is for the Korea University Sejong AI Team Project - Team 04.
 | 그림을 바꿔도 브라우저에 예전 그림이 남음 | 빌드할 때 `public/assets` 내용으로 버전값을 만들어 이미지·폰트 주소 뒤에 `?v=버전`을 붙입니다. 그림이 바뀐 빌드에서만 새로 받습니다. |
 | 로비 캐릭터가 상단 메뉴 위로 올라옴 | 캐릭터의 앞뒤 순서를 맵 안에서만 비교하도록 해 상단 메뉴 아래로 지나갑니다. |
 | 로비에서 호담이 책상 뒤에 있어도 책상 앞에 그려짐 | 배경에서 책상(책·램프 포함)과 의자를 오려 낸 앞 레이어를 올려, 캐릭터 발이 가구 앞 가장자리보다 위에 있으면 가구에 가려집니다. |
+
+## 2026-12-10 junyoung 기능 확장 및 실행 안내
+
+이 절은 앞부분의 브라우저 전용 한계를 확장합니다. 기존 사용 기록과 디자인은 보존합니다.
+
+- 호담 대출증 안내: 대출증 옆 도움말 → 캐릭터 대화·타이핑·다음/닫기. 인쇄/PDF 기록표의 실제 역할을 안내합니다.
+- 매칭은 연락처 공개 대신 사서의 인앱 소식함으로 신청·응답을 전달합니다. 읽음/읽지 않음과 개수 표시를 지원합니다.
+- 로그인·세션 복원·기본 설정 후 로비로 바로 입장합니다. 정문 화면과 선택적 앞마당 방문은 유지합니다.
+- 기기 현지 4계절/5시간대와 창문 구름·밤 달/별, 활동 기록에 맞는 호담 쪽지 인사를 추가했습니다. 기본 시간표 사용, 날씨/위치 API 없음.
+
+**기기 간 실제 매칭·알림과 접근 권한은 서버 모드를 설정해야 합니다.** 기본 localStorage 모드는 호환성을 위해 유지하며 보안 경계가 아닙니다. 기존 브라우저 계정/일기는 서버로 자동 이전되지 않습니다. 기존 데이터를 지우지 말고 운영 전 이전 정책을 정하세요.
+
+로컬 서버 모드 준비(Node 24 LTS 이상):
+
+```sh
+cd backend
+npm ci
+# .env.example을 .env로 복사 후 실제 개발 origin을 ALLOWED_ORIGINS에 지정
+npm run migrate
+npm test
+npm start
+```
+
+다른 터미널에서:
+
+```sh
+cd frontend
+npm ci
+# .env.example을 .env.local로 복사 후 VITE_API_URL에 개발 API origin 지정
+npm run dev
+```
+
+서버 기본 포트 3001, 개발 Vite 포트 5173. origin의 localhost와 127.0.0.1은 다르므로 프론트 주소와 ALLOWED_ORIGINS를 일치시키세요. 실제 배포 주소는 환경변수로 지정하며 빌드 후 바꿀 수 없으므로 다시 빌드해야 합니다. 서버 연결 실패 시 브라우저 DB로 자동 전환하지 않습니다.
+
+검증 명령: frontend에서 `npm run check`(구문 검사), `npm run lint`(ESLint 런타임 오류 규칙), `npm run build`; backend에서 `npm test`. 제한된 Windows 환경의 Vite 설정 번들러가 접근 오류를 내면 `npm run build -- --configLoader runner`, 개발은 `npm run dev -- --configLoader runner`를 사용할 수 있습니다.
+
+인수인계 문서:
+
+- `AGENTS.md`: 팀/에이전트 작업 원칙
+- `checklist.md`: 기존 작업 목록에 이번 브랜치의 구현·검증 상태 추가
+- `docs/DEVELOPMENT_LOG.md`: 파일별 변경 이유·API/DB·오류 해결·검증 및 한계
+- `KIRO_DEPLOY.md`: 기존 배포 문서의 **2026-12-10 junyoung** 절에 EC2/SQLite/서버 실행/S3 갱신/롤백 상세
+- `.kiro/steering/deployment.md`: Kiro가 먼저 읽어야 하는 always 지침
+- `frontend/.env.example`, `backend/.env.example`: 환경변수 템플릿
+
+기존 AWS 구조는 S3 정적 사이트 + 선택적 AI Lambda입니다. 새 backend는 EC2에서 실행할 준비를 추가한 것이며 기존 EC2 서비스·프록시가 존재한다고 확인한 것은 아닙니다. 실제 AWS 배포·서버 재시작·브라우저 자료의 서버 이전은 이번 로컬 검증에 포함되지 않습니다.

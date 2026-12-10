@@ -1,10 +1,15 @@
+import {initWorld} from '../world.js';
 import {REQ, api, asset, getToken, go, setToken, showFlash} from '../common.js';
 
 const app = document.getElementById('app');
 
 if (getToken()) {
   // 이미 로그인했다면 바로 로비(또는 기본 정보 입력)로
-  api('/api/me').then(me => go(me.user.period_days ? 'entrance' : 'setup')).catch(() => setToken(null));
+  try {
+    const me = await api('/api/me');
+    go(me.user.period_days ? 'library' : 'setup');
+    await new Promise(() => {});
+  } catch { /* 유효하지 않은 세션은 api에서 정리한다. 네트워크 오류는 기존 토큰을 보존한다. */ }
 }
 
 app.innerHTML = `
@@ -21,7 +26,7 @@ app.innerHTML = `
           <p style="margin:0">안녕하세요! 저는 이 도서관 사서 호담이에요. 하루하루의 기록을 모아 <b>책 모양 포트폴리오</b>로 엮어 드릴게요.</p>
         </div>
       </div>
-      <p class="hint">계정과 일기는 이 브라우저에 저장돼요. 가입한 브라우저와 같은 사이트 주소에서 로그인해 주세요. localhost와 127.0.0.1의 계정은 별도로 저장돼요.</p>
+      <p class="hint">${import.meta.env.VITE_API_URL ? '회원증으로 로그인하면 어느 기기에서든 나의 도서관을 만날 수 있어요.' : '계정과 일기는 이 브라우저에 저장돼요. 가입한 브라우저와 같은 사이트 주소에서 로그인해 주세요.'}</p>
       <div id="msg" role="alert"></div>
       <div class="tabs mt" role="tablist">
         <button type="button" class="on" data-tab="login">도서관 출입</button>
@@ -33,7 +38,7 @@ app.innerHTML = `
         <label for="l-pw">비밀번호 ${REQ}</label>
         <input id="l-pw" type="password" name="password" required autocomplete="current-password">
         <div class="btn-row mt"><button class="btn" type="submit">입장하기</button></div>
-        <p class="hint mt">시연 계정: <b>demo</b> / <b>demo1234</b>
+        <p class="hint mt" ${import.meta.env.VITE_API_URL ? 'hidden' : ''}>시연 계정: <b>demo</b> / <b>demo1234</b>
           <button type="button" class="text-btn" id="demo-reset">처음 상태로 되돌리기</button></p>
       </form>
       <form data-panel="signup" hidden>
@@ -86,9 +91,11 @@ document.querySelectorAll('form[data-panel]').forEach(form => form.addEventListe
     const {token} = await api(form.dataset.panel === 'login' ? '/api/login' : '/api/signup', body);
     setToken(token);
     const me = await api('/api/me');
-    go(me.user.period_days ? 'entrance' : 'setup');
+    go(me.user.period_days ? 'library' : 'setup');
   } catch (err) {
     document.getElementById('msg').innerHTML = `<div class="flash mt">${err.message}</div>`;
     btn.disabled = false;
   }
 }));
+
+initWorld();

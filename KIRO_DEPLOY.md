@@ -137,3 +137,164 @@ Git의 Revert만으로 S3 사이트가 되돌아가지는 않습니다. 이전 �
 - [AWS CLI S3 명령 안내](https://docs.aws.amazon.com/cli/latest/userguide/cli-services-s3-commands.html)
 - [s3 cp 옵션](https://docs.aws.amazon.com/cli/latest/reference/s3/cp.html)
 - [head-bucket](https://docs.aws.amazon.com/cli/latest/reference/s3api/head-bucket.html)
+
+## 2026-12-10 junyoung: 서버 알림 및 도서관 UX 인수인계 (현재 코드 우선)
+
+이 절은 이전 브라우저 전용 구조 설명을 확장한다. 기존 기록은 보존한다. 이번 상세 변경 기록은 `docs/DEVELOPMENT_LOG.md`, 진행 상태는 `checklist.md`, 자동 프로젝트 지침은 `.kiro/steering/deployment.md`다. 같은 역할의 KIRO_HANDOFF.md를 중복 생성하지 않았다. 작업 브랜치는 사용자 요청 `junyoung`, 아직 push/merge/운영 배포하지 않았다.
+
+### 구조와 확정된 배포 정보
+
+```text
+AGENTS.md / README.md / checklist.md / KIRO_DEPLOY.md / DEPLOY_AWS.md
+.kiro/steering/deployment.md        Kiro always 작업 원칙
+docs/DEVELOPMENT_LOG.md           이번 기능·파일·결정·검증 상세
+frontend/
+  *.html                         기존 9개 Vite 진입점
+  src/common.js                  API·서버/로컬 토큰·소식함 연결
+  src/dialogue.js                 호담 대출증 대화
+  src/notifications.js            소식함
+  src/world.js                    기기 현지 계절·시간·구름
+  src/activity.js                 실제 활동 조건·대사·확률·쿨타임
+  src/pages/                     기존 화면 및 새 기능 연결
+  src/local/server.js             기존 일기·매칭 엔진(서버에서도 공유)
+  src/local/ai.js                 기존 Lambda/규칙 분석
+  public/assets/                 원래 픽셀 PNG·Mona12·UI 프레임
+  scripts/check.mjs               JavaScript 구문 검사
+  scripts/deploy.mjs              기존 S3 업로드·HTML no-cache
+  .env.example                   프론트 설정(비밀정보 금지)
+  dist/                          빌드 후 생성, Git 제외
+backend/
+  package.json / package-lock.json Node >=24, 외부 의존성 없음
+  server.mjs                     HTTP API·scrypt·난수 세션·CORS
+  database.mjs                   SQLite 연결·migration
+  migrations/001_library.sql     상태 문서·세션·버전 테이블
+  backup.mjs                     WAL을 포함한 안전한 DB 스냅샷
+  test/library.test.mjs           실제 HTTP/SQLite 및 활동·시간 테스트
+  .env.example                   서버 설정, 실제 .env는 제외
+  data/                          기본 영속 DB 위치, Git 제외
+lambda/hodam/index.mjs            기존 Gemini AI Lambda, 수정 없음
+```
+
+기존 S3 버킷/리전은 이 문서 앞부분과 배포 스크립트에 기록된 `kusj-dl-37-s3` / `us-east-1`이다. 실제 소유 계정·웹사이트·CloudFront 유무는 배포 직전 확인한다. 기존 EC2 앱 서비스·Nginx·systemd·컨테이너 구성은 저장소에 없었다. 확인하지 않은 EC2 IP/도메인/설치 경로/서비스명을 임의로 사용하지 않는다.
+
+새 연결 구조: 브라우저(Vite/S3 정적 HTML) → VITE_API_URL(HTTPS API) → EC2 Node HTTP 서버 → 로컬 영속 디스크 SQLite. 선택적으로 Node → 기존 AI_URL Lambda. 기존 브라우저 단독 모드는 API URL을 비우면 유지되며 기기 간 매칭/알림·서버 권한 보장은 제공하지 않는다. 서버 모드 전환은 팀원이 운영 정책을 확인한 후 진행한다.
+
+### 시작 전에 실행할 순서
+
+1. AGENTS, 이 문서 전체와 새 절, checklist, DEVELOPMENT_LOG를 읽고 실제 `git status --short --branch` 및 코드를 대조한다. 이미 구현한 기능은 재구현하지 않는다. 운영 데이터 삭제·인프라 변경·중단 가능 작업은 먼저 승인을 받는다.
+2. EC2에서 실제 checkout 위치로 이동한다. `pwd`, `git branch --show-current`, `node --version`, `npm --version`, `aws --version`을 확인한다. 서버는 **Node 24 LTS 이상**이 필요하다(내장 node:sqlite). 로컬 검증 버전은 24.20.0/npm 11.19.0. 설치 방식은 EC2 OS/팀 정책에 맞춰 확인하며 OS 패키지 관리자를 추측하지 않는다.
+3. 기존 프로세스/프록시/스토리지 확인: `ps -eo pid,args`, `systemctl list-units --type=service`, `ss -lntp`, `df -h`. 기존 앱이 있으면 소유자·실행 경로·환경 파일·로그 위치를 확인한다. 프로세스 목록의 비밀 값은 문서에 복사하지 않는다.
+4. 기존 브라우저 사용자의 데이터 이전 정책을 사용자와 결정한다. 기존 계정·일기는 각 브라우저에만 있고 서버 계정과 자동 연결되지 않는다. 기존 토큰은 서버가 신뢰하지 않는다. 자료를 삭제/초기화하거나 임의 계정에 업로드하지 않는다. 검증된 이전 정책 또는 새 서버 계정 사용을 합의해야 운영 전환할 수 있다.
+
+### 환경변수 준비
+
+실행 위치 `backend/`에서 `cp .env.example .env` 후 실제 값 설정, `chmod 600 .env`. `.env`와 DB는 Git에 넣지 않는다. 새 비밀 키 의존성 없음.
+
+| 위치 | 이름 | 역할 |
+|---|---|---|
+| backend/.env | HOST | 기본 127.0.0.1. 같은 EC2 reverse proxy 뒤에서 사용. 외부 직접 bind는 보안 구성 확인 후 결정 |
+| backend/.env | PORT | 기본 3001, 프록시 upstream 포트와 일치 |
+| backend/.env | DB_PATH | 기본 ./data/library.db (backend cwd 기준), 재시작·재배포 후 남는 영속 디스크 경로 |
+| backend/.env | ALLOWED_ORIGINS | 실제 프론트 origin 정확한 목록, 쉼표 구분. 스킴·호스트·포트 일치. * 사용하지 않음 |
+| backend/.env | AI_URL | 선택적 기존 호담 Lambda 함수 URL. 미설정은 규칙 기반 |
+| frontend/.env.production | VITE_API_URL | 실제 API HTTPS origin 또는 프록시 경로 prefix. /api 자체를 붙이지 않음. 빌드 시 고정 |
+| frontend/.env.production | VITE_AI_URL | 기존 브라우저 단독 모드 AI URL. 서버 모드 AI는 backend AI_URL 사용 |
+| deploy shell | S3_BUCKET | 확인된 기존 버킷, 기존 deploy.mjs에서 필수 |
+| deploy shell | AWS_DEFAULT_REGION 또는 AWS_REGION | 기존 리전, 기본 us-east-1 |
+
+인증은 Bearer 토큰이며 쿠키를 사용하지 않는다. CORS credentials나 SameSite 변경은 필요 없다. 서버 모드 토큰은 API origin별 별도 브라우저 키로 기존 로컬 토큰을 보존한다. HTTPS와 기존 XSS 방어를 유지한다. HTTP S3 website 주소와 HTTPS API 혼용 여부, HTTPS 프론트 제공 방식은 실제 환경에서 검증할 항목이며 CloudFront/버킷 정책을 임의 변경하지 않는다.
+
+### 설치, DB 백업 및 마이그레이션 (저장소 루트에서)
+
+아래 명령은 현재 저장소 스크립트와 맞으며 **EC2 실기 실행은 미검증**이다. DB가 이미 있으면 백업을 먼저 한다. 없는 새 DB에 backup을 먼저 실행하지 않는다.
+
+```sh
+cd backend
+npm ci
+# 기존 DB가 있을 때만. 새 파일명을 쓰고 DB_PATH가 기존 파일을 가리키는지 확인:
+npm run backup -- ./backups/library-before-001.db
+npm run migrate
+npm test
+npm start
+```
+
+`npm start`는 .env를 읽어 전경으로 실행한다. health: 서버 EC2 내부에서 설정된 포트로 확인한다. 기본 포트일 때만 `curl --fail http://127.0.0.1:3001/api/health`를 사용한다. 이 127.0.0.1은 같은 머신의 진단 주소이며 프론트 코드에 배포 주소로 넣는 값이 아니다. 외부 readiness는 실제 HTTPS API 주소에서 별도로 확인한다.
+
+migration 001은 CREATE IF NOT EXISTS, INSERT OR IGNORE로 기존 문서/세션을 보존한다. 운영 DB 초기화/삭제 명령은 없다. 최초 실행에도 migration을 멱등 적용한다. 매칭·일기·알림은 library_state의 기존 JSON 모델로 저장하고 sessions는 별도 테이블이다. SQLite WAL/SHM 파일을 단순 복사해 백업하지 말고 backup 스크립트 사용. 백업은 사용자 데이터이므로 접근 통제한다. DB 무결성·디스크 여유·DB_PATH 소유권과 프로세스 사용자 쓰기 권한을 확인한다.
+
+Node 서버는 공유 엔진 캐시 충돌을 방지하기 위해 단일 프로세스·순차 요청이다. 같은 DB로 cluster/여러 서버를 띄우지 않는다. 포트폴리오 AI 분석 동안 다른 요청이 지연될 수 있으므로 운영 부하/timeout을 검증한다. 확장할 때는 요청별 상태/트랜잭션 구조를 별도로 설계한다.
+
+### 서버 상시 실행 및 안전한 재시작
+
+기존 process manager가 확인되면 그 방식 유지. 서비스 단위가 확인되지 않은 상태에서 임의 systemd 이름으로 restart하지 않는다. `npm start` 전경 검증 후 팀이 선택한 기존 process manager에 cwd=실제 checkout/backend, command=`npm start`, Node >=24 PATH, .env 읽기 권한, DB_PATH 영속 위치를 설정한다. 새 systemd/프록시 도입은 운영 구조 변경이므로 승인과 실제 환경 대조가 필요하다.
+
+이미 systemd가 있다면 아래 변수는 실제 확인한 서비스명으로 담당자가 설정한 뒤 실행한다(미설정 시 실행 불가). 서비스 중단 승인·DB 백업·현재 커밋/환경 백업 후 새 코드 테스트를 통과시킨다.
+
+```sh
+: "${LIBRARY_UNIT:?실제 확인한 기존 systemd 서비스명을 먼저 지정}"
+sudo systemctl status "$LIBRARY_UNIT" --no-pager
+# 중단 가능 작업 승인 후:
+sudo systemctl restart "$LIBRARY_UNIT"
+sudo systemctl status "$LIBRARY_UNIT" --no-pager
+sudo journalctl -u "$LIBRARY_UNIT" -n 100 --no-pager
+```
+
+전경 서버 로그는 stdout/stderr로 나온다. 기존 manager를 쓴다면 해당 로그 위치 확인. 요청 body/비밀번호/Bearer token을 로깅하도록 변경하지 않는다. 재시작 후 health, 재로그인, 이전 알림을 확인한다. 데이터가 비면 초기화하지 말고 cwd/DB_PATH/볼륨이 기존과 같은지 먼저 확인한다.
+
+### 프론트 빌드 및 기존 S3 산출물 갱신
+
+저장소 루트 기준:
+
+```sh
+cd frontend
+npm ci
+# .env.production에 실제 VITE_API_URL을 설정한 뒤:
+npm run check
+npm run lint
+npm run build
+# 제한된 Windows Codex 환경에서 config bundle 접근 오류가 나면:
+# npm run build -- --configLoader runner
+npm run preview -- --host 127.0.0.1
+```
+
+빌드 9개 HTML과 dist/bundle을 확인. 로컬/EC2 preview에서 서버 연결을 검증한 뒤 기존 문서의 S3 대상·백업 절차를 따른다. 기존 deploy.mjs는 새 청크를 자동 포함하고 HTML no-cache를 적용하므로 스크립트 변경 불필요. 개발 localhost가 번들에 들어가면 기존 배포 가드가 차단한다. API 환경변수를 바꾸면 반드시 다시 빌드한다. 브라우저 AI URL만 설정해도 서버 인증/알림이 켜지는 것은 아니다.
+
+아래 업로드는 실제 AWS 변경이므로 **명시적인 배포 요청과 기존 대상 확인·백업 후에만** 실행한다. 이번 Codex 작업에서는 실행하지 않았다.
+
+```sh
+: "${S3_BUCKET:?기존 버킷 확인 후 지정}"
+aws s3api head-bucket --bucket "$S3_BUCKET" --region us-east-1
+# 기존 문서의 백업을 먼저 완료한 뒤 frontend/에서:
+npm run deploy
+```
+
+S3 정적 호스팅에 backend/를 업로드하지 않는다. DB·.env·소스 사용자 자료를 public 버킷에 올리지 않는다. deploy.mjs는 frontend/dist만 업로드한다. 현재 원본 문서의 버킷이 담당 계정의 대상인지 AWS CLI로 재확인한다. CDN이 실제 있으면 해당 팀의 캐시 갱신 절차를 확인하고, 없는 배포 ID를 만들거나 추측하지 않는다.
+
+### 포트·네트워크·API 검증
+
+실제 reverse proxy가 있다면 /api/* 또는 API 도메인을 Node HOST:PORT로 전달하고 Authorization 헤더, PUT/POST/OPTIONS, JSON body, 최대 90초 AI 요청을 허용하는지 확인. 기본 Node bind는 loopback이므로 3001을 public 보안 그룹에 열 필요가 없다. 실제 TLS/보안 그룹/프록시가 없다면 사용자 승인 후 구성하며 이 문서는 미확인 인프라를 구축했다고 주장하지 않는다. 외부 Lambda 호출을 쓰면 EC2 HTTPS egress와 Lambda 권한/CORS·인증 정책을 기존 DEPLOY_AWS.md와 비교한다.
+
+서버 추가 API: GET /api/notifications, PUT /api/notifications/:uuid {read:boolean}, POST /api/logout. 기존 로그인/프로필/일기/매칭 API는 경로를 유지한다. 서버 미인증 401, 타인 알림 404, 재응답 409, CORS 비허용 origin 403, 과도한 로그인 429. 서버에서 /api/demo/reset는 404. 가입한 테스트 계정에만 테스트하고 운영 사용자 기록을 수정하지 않는다.
+
+### 배포 후 인수 테스트 및 롤백
+
+1. 비로그인 정문 유지 → 새 서버 계정 기본 설정 → 로비 직행. 기존 서버 세션으로 index 재방문 시 로비, 로그아웃·만료 세션은 인증 필요.
+2. 서로 다른 브라우저/기기의 테스트 A/B로 관심 분야 설정 → A가 B에게 신청 → B 알림 수 증가 → 읽음/읽지 않음 → 새로고침·재로그인 후 보존 → B 수락/거절 → A 응답 알림. 20초 이내 또는 소식함 재열기 갱신.
+3. A 토큰으로 B 알림 UUID 읽음 변경을 시도해 404 확인. local.username 토큰을 HTTP에 보내 401 확인. 프로필·매칭 JSON에 contact 없음.
+4. 책 생성·대출증 도움말 클릭 시에만 호담 대화·타이핑·다음·닫기/Escape·PDF 레이아웃 확인. 기존 일기/추가 질문/중간 포트폴리오 흐름 유지 확인.
+5. 현지 계절/5시간대·실내외 동기화, 구름 창문 클리핑·밤 달/별·모션 감소, 1분 경계/탭 복귀를 검증. PC와 모바일, 특히 390px에서 상단 스크롤 메뉴·소식함·대화창 확인.
+6. 실제 사용자 일기 날짜를 조작하지 말고 테스트 fixture로 활동 그룹/35% 확률/6시간 쿨타임/연속 대사 제외를 검증.
+7. 운영 검증 완료 후 체크리스트와 DEVELOPMENT_LOG에 실제 배포 브랜치·커밋·환경·검증 결과·남은 작업 추가.
+
+실패 시 로그와 health/CORS/API URL/cwd/DB_PATH부터 확인한다. 프론트 문제는 기존 S3 백업의 HTML/번들을 이전 절의 절차로 복구한다. 서버 문제는 이전 checkout/환경을 보존하여 해당 버전의 실제 process manager로 복구하고 재시작 승인을 받는다. migration 001은 additive라 일반 코드 롤백 때 DB를 삭제하지 않는다. DB 복원은 서비스 중단·새 데이터 손실 가능성이 있으므로 사용자 승인 후 현재 DB도 백업하고 알려진 정상 SQLite snapshot으로 복구한다. 실행 중 DB 파일을 임의 덮어쓰지 않는다.
+
+### 이번 환경에서 남은 확인
+
+- 실제 EC2 OS, 설치 경로, 관리자 권한, 서비스명, 도메인/TLS/프록시, 보안 그룹, 영속 디스크는 미확인.
+- 실제 S3 업로드, AWS 계정, Lambda 호출, CDN 캐시, 운영 HTTPS 인증/CORS 및 서버 재시작은 미검증.
+- 브라우저 기존 자료의 안전한 서버 이전 정책/도구는 미구현(자료는 그대로 보존).
+- 천문 기반 계절별 실제 일출/일몰은 추가하지 않았고 요청한 기본 시간대를 사용한다.
+- 모든 계절의 브라우저 시각 비교, 실제 장시간 타이머 경계, 물리 모바일/모션 감소 기기 검증 필요.
+- 서버 단일 프로세스의 AI 요청 지연·부하 및 백업 복구 운영 리허설 필요.
+
+최종 보완: frontend 개발 의존성에 ESLint 10.16.0 추가(잠금 파일 반영). frontend `npm ci`로 함께 설치되며 backend 런타임 외부 패키지는 없다. `npm run lint`는 루트 eslint.config.mjs로 frontend/backend를 검사한다. 기존 prompt 기반 신청은 카드 내 편지 form으로 교체했으며 실제 브라우저 전송 검증을 마쳤다.

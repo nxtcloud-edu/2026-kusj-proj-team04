@@ -1,3 +1,4 @@
+import {talk, CARD_HELP} from '../dialogue.js';
 import {api, asset, boot, esc, link, param} from '../common.js';
 
 await boot('portfolio');
@@ -57,6 +58,7 @@ app.innerHTML = `
   </article>
 
   <div class="card-wrap" id="card">
+    <button class="btn secondary no-print card-help" id="card-help" aria-label="호담에게 대출증 사용법 듣기">? 대출증 안내</button>
     <div class="checkout" aria-label="도서 대출증">
       <div class="head">도 서 대 출 증</div>
       <div class="meta">
@@ -82,3 +84,5 @@ app.innerHTML = `
 </div>`;
 
 document.getElementById('print').addEventListener('click', () => window.print());
+
+document.getElementById('card-help').addEventListener('click', () => talk(CARD_HELP));

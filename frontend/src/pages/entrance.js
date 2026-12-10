@@ -1,3 +1,4 @@
+import {initWorld} from '../world.js';
 import {asset, boot, esc, link} from '../common.js';
 import {initWalk} from '../walk.js';
 const {user} = await boot('entrance');
@@ -15,3 +16,5 @@ document.getElementById('app').innerHTML = `
 const map = document.getElementById('map');
 initWalk(map, {storageKey:'hodam-courtyard-pos', start:{x:720,y:880}, wallY:x => x >= 590 && x <= 850 ? 510 : 590, solids:[[0,650,590,960],[850,650,1440,960],[80,555,260,700]]});
 map.focus({preventScroll:true});
+
+initWorld();
