@@ -6,7 +6,8 @@ import './style.css';
 const TOKEN_KEY = 'kyunghum-token';
 let memoryToken = null;
 
-export const asset = p => `/assets/${p}`;
+// 그림이 바뀌면 주소도 바뀌도록 빌드 버전을 붙인다. (vite.config.js의 assetVersion)
+export const asset = p => `/assets/${p}?v=${__ASSET_VERSION__}`;
 export const BOOK_COLORS = ['pink', 'blue', 'sage', 'yellow', 'lavender', 'peach', 'teal'];
 
 export function esc(s) {

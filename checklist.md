@@ -70,3 +70,39 @@
   - 변경 파일: frontend/src/local/server.js(AI 응답 후 저장소 다시 읽기, POST /api/demo/reset), frontend/src/local/ai.js(키워드 단어 단위 매칭·제외어, 조사, 성과 표현 추가, 대표 경험 고르게 선택), frontend/src/pages/index.js(시연 계정 안내·초기화 버튼, 아이디 안내 문구), frontend/src/pages/library.js(책 꺼내기·오늘 일기 쓰기 → 오늘 일기, 배지는 개발 서버에서만), frontend/src/pages/book.js·summary.js(개발자 안내는 개발 서버에서만), frontend/src/common.js(설정 전 이동 시 오류 대신 멈춤), frontend/src/style.css(text-btn, #card 여백), README.md
   - 검증 결과: npm run build 성공, 빌드 번들에 개발자용 문구 없음. 로컬 미리보기에서 시연 계정 초기화(demo 30편·포트폴리오 2권 → 29편·0권, visitor 계정 유지), 한글 아이디 안내 문구, 아이디 고친 뒤 가입 성공, 설정 전 책장 접근 시 새 콘솔 오류 없음, 로비 버튼 → write.html?date=오늘, "시연했다" 성과 인식, 최종 포트폴리오에서 공공·사회 오탐 없음·조사 정상·대표 경험 11-11~12-10 고르게, 대출증 보기 위치 확인. 기존 demo 일기의 요약은 초기화해야 새 규칙으로 다시 만들어짐.
   - 배포 영향 및 후속 작업: 저장 형식 변경 없음, 기존 계정 영향 없음. 운영 반영은 KIRO_DEPLOY.md 절차로 npm run deploy 사용(HTML no-cache). 남은 문제: 로그인마다 앞마당 거치기(의도된 연출), AI 대기 시간, 운영 Cache-Control 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 뒤로가기 캐릭터 모습·로비 카펫 겹침 수정
+  - 변경 파일: frontend/src/walk.js(뒤로가기로 페이지가 복원될 때 pageshow에서 캐릭터를 기본 모습으로, 이동 키·목적지 초기화), frontend/public/assets/backgrounds/bg_library_hall.png(카펫이 덮은 가운데 책장 두 개의 아래 모서리를 같은 모양 책장 픽셀로 다시 그림), README.md
+  - 검증 결과: npm run build 성공. 로컬 미리보기에서 앞마당 → 도서관 입장 → 뒤로가기 후 hodam_idle.png 확인, 복원(persisted) pageshow 재현 시 hodam_wave → hodam_idle 확인. 로비 화면에서 카펫이 책장 뒤에 보임.
+  - 배포 영향 및 후속 작업: 저장 데이터 영향 없음. 배경 PNG는 1주 캐시라 재배포 직후 예전 그림이 보이면 새로고침.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 캐릭터 이미지를 원본 캐릭터 시트에 맞게 다시 그림
+  - 변경 파일: frontend/public/assets/character/hodam_{idle,wave,cheer,surprise,think,read,sleep,avatar}.png
+  - 검증 결과: 팀 원본 캐릭터 시트 2장(카카오톡 공유 이미지)의 특징(王자 이마 무늬, 볼 줄무늬, 세로로 긴 눈, 넓은 흰 입가, 네모 귀와 흰 귀털, 버건디 조끼·흰 깃·분홍 넥타이, 흰 손발, 주황 꼬리, 볼터치 없음)을 반영해 같은 기본형에서 포즈 8개를 그림(1칸 = 6px). npm run build 성공, 로컬 미리보기에서 앞마당·로비 플레이어, 로그인 화면(wave), 일기 요약(read) 표시 확인.
+  - 배포 영향 및 후속 작업: 파일 이름이 같아 코드 변경 없음. 이미지는 1주 캐시라 재배포 직후 예전 그림이 보이면 새로고침. 포즈를 더 다듬으려면 원본 시트와 비교해 픽셀 단위로 조정.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 예전 호담 그림이 캐시로 남는 문제, 로비 캐릭터가 상단 메뉴 위로 올라오는 문제 수정
+  - 변경 파일: frontend/vite.config.js(public/assets 내용 해시로 버전값을 만들어 CSS url·HTML href에 ?v= 추가, __ASSET_VERSION__ 정의), frontend/src/common.js(asset()에 ?v= 추가), frontend/src/style.css(.map isolation: isolate), README.md
+  - 검증 결과: npm run build 성공, dist의 CSS·HTML·JS 이미지와 폰트 주소에 ?v=058ad79f 확인(폰트 preload와 CSS 주소 일치). 로컬 미리보기 로비에서 캐릭터가 상단 메뉴 아래로 지나감(elementFromPoint = topbar), 책상 클릭 시 hodam_idle → hodam_wave(?v= 포함) 새 그림 확인.
+  - 배포 영향 및 후속 작업: 이번 배포에서 이미지·폰트를 한 번 새로 받음. 이후에는 public/assets가 바뀐 빌드에서만 주소가 바뀜. HTML은 계속 no-cache로 올려야 함(npm run deploy).
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 손 흔드는 호담(wave)의 팔 길이 줄임
+  - 변경 파일: frontend/public/assets/character/hodam_wave.png
+  - 검증 결과: 팔을 어깨~손끝 12칸에서 9칸으로 줄여 손이 볼 높이에 오게 함(이미지 크기 168×150 그대로). 다른 포즈 7개는 픽셀 비교로 변화 없음 확인. npm run build 성공, 이미지 버전값이 c585b1fe로 바뀌어 캐시 없이 새 그림 표시. 로컬 미리보기 매칭 화면에서 확인.
+  - 배포 영향 및 후속 작업: 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 손 흔드는 호담(wave)을 원본 포즈에 맞게 다시 다듬음
+  - 변경 파일: frontend/public/assets/character/hodam_wave.png
+  - 검증 결과: 원본 시트의 손 흔드는 포즈처럼 둥근 흰 손을 턱 높이 얼굴 바로 옆에 두고, 팔은 턱 아래로 짧게 이어지게 함. 효과선 3개를 손 둘레에 부채꼴로 배치. 이미지 174×150. 다른 포즈는 파일 비교로 변화 없음. npm run build 성공(이미지 버전 f6468578), 로컬 미리보기 매칭 화면에서 확인.
+  - 배포 영향 및 후속 작업: 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 손 흔드는 호담(wave)을 사용자가 보낸 원본 그림에 맞춤
+  - 변경 파일: frontend/public/assets/character/hodam_wave.png
+  - 검증 결과: 원본처럼 큰 흰 손(4칸)이 얼굴 왼쪽 아래(볼 앞)에 겹치고, 팔은 어깨로 비스듬히 짧게 이어지며, 효과선 3개가 손 왼쪽 위로만 퍼지게 함. 이미지 168×150. 다른 포즈는 파일 비교로 변화 없음. npm run build 성공(이미지 버전 235c7552), 로컬 미리보기 매칭 화면에서 확인.
+  - 배포 영향 및 후속 작업: 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 캐릭터 이미지 7종을 직접 그린 새 그림으로 교체
+  - 변경 파일: frontend/public/assets/character/hodam_{idle,wave,cheer,surprise,think,read,sleep}.png (avatar는 그대로)
+  - 검증 결과: 파일 이름이 코드와 같아 코드 변경 없음. npm run build 성공, 이미지 버전값 24c3d046으로 바뀌어 캐시 없이 새 그림 표시.
+  - 배포 영향 및 후속 작업: 이미지가 각 1024×1024·약 1.2~1.4MB(캐릭터 폴더 합계 약 8.9MB)라 첫 접속 시 로딩이 길어질 수 있음. 그림마다 캐릭터 크기와 아래 여백(0~104px)이 달라 로비에서 idle↔wave 전환 시 크기·위치가 바뀌어 보일 수 있음. 배경에 거의 투명한 얼룩 픽셀이 있음. hodam_avatar.png는 예전 그림. 필요하면 같은 크기로 잘라 줄이는 작업 필요.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 새 호담 그림 7종을 같은 기준으로 정렬하고 용량 줄임, avatar를 새 그림으로
+  - 변경 파일: frontend/public/assets/character/hodam_*.png (8종), frontend/src/style.css(.hodam .char 140→200px·모바일 90→130px, .reminder img 72→96px, .thinking img 110→160px, .map .player 8.3%→14.4%)
+  - 검증 결과: 반투명 얼룩(알파 64 이하) 제거, 이마~눈 높이 머리 너비를 220px로 맞춰 7장을 같은 424×328 캔버스에 발끝 아래·머리 가운데로 정렬, 256색으로 저장. 캐릭터 폴더 8.9MB → 124KB(장당 8~17KB). avatar는 새 idle 얼굴로 128×108. npm run build 성공(이미지 버전 f10e71eb). 로컬 미리보기 로비에서 idle과 wave의 화면 위치·크기가 같음(128×99), 말풍선 호담 200×155 표시 확인.
+  - 배포 영향 및 후속 작업: 그림 원본(1024px)은 커밋 f9d0ef4에 남아 있음. 그림을 다시 바꿀 때는 같은 캔버스 기준으로 맞춰야 화면 크기가 일정함.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 로비에서 호담이 책상 뒤에 있어도 앞에 그려지는 문제 수정
+  - 변경 파일: frontend/public/assets/backgrounds/fg_library_desk.png·fg_library_stools.png(배경에서 오려 낸 책상·의자, 가장자리에서 이어진 바닥·카펫만 투명 처리), frontend/src/pages/library.js(앞 레이어 img 추가), frontend/src/walk.js(.fg 위치·z-index = 아래 가장자리 y), frontend/src/style.css(.map .fg), README.md
+  - 검증 결과: npm run build 성공. 로컬 미리보기 로비에서 호담 발 y=620(책상 뒤)일 때 몸이 책상·책·램프에 가려지고 얼굴만 보임, y=720(책상 앞)일 때 책상 위로 보임. 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 앞마당(나무·가로등·벤치)은 아직 같은 처리가 없음.
