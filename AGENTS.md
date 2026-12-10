@@ -37,3 +37,5 @@
 - 프론트 환경변수는 `frontend/.env.example`, 서버 환경변수는 `backend/.env.example` 참조. 실제 비밀 값·사용자 기록·DB를 Git 또는 S3에 넣지 않는다.
 - 이미 구현된 호담 대화·알림·활동·풍경을 다시 구현하지 말고 체크리스트와 코드를 대조한다. 기존 세계관·폰트·프레임·자산·팀 기록을 보존한다.
 - 운영 데이터 삭제, 인프라 변경, 서비스 중단 가능 작업은 사용자 승인 후 진행한다. 브라우저 계정을 검증 없이 서버로 import하지 않는다.
+
+배포 실행 프롬프트: `KIRO_DEPLOY_PROMPT.md`. 공통 사전 검증은 루트 `node scripts/release-check.mjs`(선택 --install), 상세 배포·백업·롤백은 기존 KIRO_DEPLOY.md를 따른다. systemd 참고 템플릿은 backend/deploy/library-api.service.example이며 기존 관리가 없을 때만 실제 값 치환·검토 후 사용한다.

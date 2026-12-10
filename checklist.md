@@ -182,3 +182,12 @@
 - [ ] EC2 migration 002·서버 재시작·S3 재배포·서로 다른 기기 운영 채팅 확인: 이번 작업은 로컬, AWS 변경 없음
 - 변경 파일 및 새 API·migration·동작 한계: docs/DEVELOPMENT_LOG.md 후속 절 및 KIRO_DEPLOY.md 후속 절 참조.
 - [x] 최종 backend 테스트 4개(채팅·음성 포함), frontend lint/check 및 10개 HTML 빌드 성공, migration 001/002 연속 두 번 적용 및 diff --check 통과. 기존 문서/데이터 보존.
+
+## 2026-12-10 / junyoung / 배포 파일·프롬프트 및 원격 공유 준비
+- [x] 기존 Git 상태 확인(시작 시 clean), 원격 fetch 및 main 기준 변경 검토
+- [x] KIRO_DEPLOY_PROMPT.md: EC2 Kiro에 전달할 구체적 실행 프롬프트 저장
+- [x] scripts/release-check.mjs: 실제 테스트·린트·구문·10 HTML 빌드 사전 검사 실행 성공
+- [x] backend/deploy/library-api.service.example: 실제 서버값 치환이 필요한 참고 템플릿 작성, 자동 설치하지 않음
+- [x] README/AGENTS/steering/KIRO_DEPLOY에 위 파일 경로 연결
+- [ ] 실제 Linux/systemd 서비스 설치·실행: EC2 접근/배포는 이번 요청 범위 밖
+- [ ] junyoung 원격 push 및 main 병합: 사용자 명시 승인됨, 실제 원격 결과 확인 후 상태 기록

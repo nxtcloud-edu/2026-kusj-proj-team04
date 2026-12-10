@@ -12,3 +12,5 @@ inclusion: always
 7. 브라우저 계정은 서버에서 신원을 검증할 수 없으므로 localStorage JSON을 자동으로 신뢰하거나 업로드하지 않는다. 기존 자료는 보존하며 이전 정책을 사용자와 결정한다.
 8. 배포 후 실제 HTTPS 사이트에서 두 테스트 계정으로 신청/응답/읽음/재로그인, 타인 알림 거부, 대출증 대화, 로비 직접 입장, 계절·시간·구름·모바일을 검증한다. 실제 비밀 키나 사용자 기록을 문서·로그에 복사하지 않는다.
 9. 실패 시 원인을 기록하고 백업/이전 빌드로 안전하게 복구한다. 배포·검증 후 `checklist.md`와 `docs/DEVELOPMENT_LOG.md`에 명령, 결과, 미완료 사항을 추가한다. 확인하지 않은 항목은 체크하지 않는다.
+
+배포 시작 요청문은 루트 `KIRO_DEPLOY_PROMPT.md`를 먼저 참고한다. `scripts/release-check.mjs`는 테스트·린트·빌드 전용이며 배포 권한을 부여하지 않는다. systemd 참고 파일은 `backend/deploy/library-api.service.example`이며, 기존 관리 방식을 확인하고 모든 placeholder를 실제 값으로 치환·검토한 후 승인 범위에서만 사용한다.

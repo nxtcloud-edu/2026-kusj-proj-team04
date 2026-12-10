@@ -198,3 +198,8 @@ npm run dev
 기존 AWS 구조는 S3 정적 사이트 + 선택적 AI Lambda입니다. 새 backend는 EC2에서 실행할 준비를 추가한 것이며 기존 EC2 서비스·프록시가 존재한다고 확인한 것은 아닙니다. 실제 AWS 배포·서버 재시작·브라우저 자료의 서버 이전은 이번 로컬 검증에 포함되지 않습니다.
 
 추가 UX/채팅: 대출증 설명을 활동 요약표와 예시로 쉽게 바꿨고, 호담 대화에 전자음·소리 끄기를 추가했습니다. 관심사 매칭 수락 시 둘만의 채팅방으로 자동 이동합니다. 상단 대화방에서 다시 열 수 있으며 메시지는 서버 DB에 보존됩니다. 새 migration 002가 있으므로 서버 갱신 시 backend에서 `npm run migrate`를 실행하세요. 추가 환경변수는 없습니다. 상세는 KIRO_DEPLOY.md의 후속 인수인계 절과 docs/DEVELOPMENT_LOG.md를 확인하세요.
+
+## 배포 시작 프롬프트 및 사전 검증
+Kiro에 전달할 실행 프롬프트는 루트 `KIRO_DEPLOY_PROMPT.md`에 있습니다. EC2에서 프로젝트를 열고 해당 파일의 요청 블록을 사용하세요. 자세한 절차는 기존 `KIRO_DEPLOY.md`가 기준입니다.
+
+저장소 루트에서 `node scripts/release-check.mjs`로 테스트·린트·구문·빌드를 한 번에 확인할 수 있습니다. 의존성 설치까지 필요하면 `--install`을 붙입니다. 이 명령은 운영 DB 마이그레이션·AWS 배포·Git push를 하지 않습니다. 선택적 `backend/deploy/library-api.service.example`은 실제 경로/계정 치환 및 승인 후 사용할 systemd 참고 템플릿이며, 기존 서버 관리 방식이 있으면 그대로 유지합니다.

@@ -73,3 +73,12 @@ EC2의 서비스명·도메인·TLS·프록시·DB 디스크·보안 그룹은 �
 - 실제 브라우저: 기존 수락 방 연결, 전송→새로고침 보존, PC/390×844 채팅, 새 테스트 신청 수락→새 방 자동 이동 확인. 쉬운 설명 표시와 소리 켜기/끄기/재열기 기억 확인. 콘솔 error/warn 없음. 전체 운영 환경/실제 스피커 청취 미검증.
 - 이전 “채팅 미추가”, 9개 HTML 등의 기록은 당시 이력이며 이번 후속이 우선한다. 현재 빌드 진입점은 10개다. 원격 push/merge/AWS 배포 없음.
 최종 검증: backend `npm test` 4개 통과, frontend lint/check/build(configLoader runner) 성공(10 HTML), migration 001/002 두 번 연속 적용 성공, git diff --check 통과. 오디오 실청취/운영 AWS 검증은 미완료로 유지.
+
+## 2026-12-10 / junyoung / 배포 시작 파일 및 GitHub 공유 준비
+사용자가 배포에 쓸 파일/프롬프트를 저장하고 커밋·push, 검증에 문제가 없으면 main 병합까지 요청했다. 이는 이전 push/merge 금지 범위를 이번 요청에 한해 변경하며, 실제 AWS 배포 요청은 아니다.
+- 신규 KIRO_DEPLOY_PROMPT.md: 기존 상세 지침부터 읽는 배포 요청 블록, Node 24/환경/DB 백업/001·002 migration/서버/프론트·S3/보안·채팅/복구·기록 순서. 기존 자료 자동 이전 및 운영 삭제·인프라 변경에 대한 승인 원칙 유지.
+- 신규 scripts/release-check.mjs: 고정 프로젝트 명령을 순서대로 실행하여 실패 시 중단. 선택 --install은 npm ci 두 서비스에 실행. 기본 실행은 운영 DB 및 AWS/Git 원격을 변경하지 않는다. Node 24 검사, backend 테스트 4개, frontend lint/check/build(configLoader runner), diff check 통과.
+- 신규 backend/deploy/library-api.service.example: 기존 관리가 없을 때만 검토할 systemd 템플릿. 실제 계정/경로/Node 경로 placeholder, 비밀값 없음. 실제 Linux 설치/기동은 미검증이며 자동 설치하지 않았다.
+- README.md, AGENTS.md, .kiro/steering/deployment.md, KIRO_DEPLOY.md에 진입 파일 안내 추가. 운영 경로/IP/서비스 이름을 추측하지 않았다.
+- 최신 origin/main을 fetch하여 기존 작업 기반과 같은 커밋임을 확인. 다른 팀원의 dev/Jeongbin 업데이트는 가져오기만 했고 수정/병합하지 않았다.
+- 원격 push와 병합 결과는 실제 확인 후 추가 기록한다. 기존 운영 환경/스피커 청취/자료 이전 미검증 사항은 계속 유효하다.
