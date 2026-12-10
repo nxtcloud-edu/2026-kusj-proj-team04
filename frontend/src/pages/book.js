@@ -56,7 +56,12 @@ app.innerHTML = `
     </section>
   </article>
 
-  <div class="card-wrap" id="card">
+  <div class="card-intro no-print" id="card">
+    <h2>🪪 도서 대출증</h2>
+    <p>이 책을 한 장으로 줄인 요약 카드예요. 기간 동안의 <b>대표 경험</b>을 날짜순으로 최대 10개 적고, 다 읽은 책처럼 '완독' 도장을 찍었어요.</p>
+    <p>위의 <b>대출증과 함께 인쇄 / PDF 저장</b>을 누르면 책과 대출증을 함께 저장할 수 있어요. 대출증은 새 쪽에 따로 인쇄돼요. 자기소개서나 면접을 준비할 때 경험 목록으로 써 보세요.</p>
+  </div>
+  <div class="card-wrap">
     <div class="checkout" aria-label="도서 대출증">
       <div class="head">도 서 대 출 증</div>
       <div class="meta">

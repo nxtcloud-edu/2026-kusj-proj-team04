@@ -142,7 +142,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 .hint { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
 .text-btn { background: none; border: 0; padding: 0; margin-left: 6px; font: inherit; color: var(--burgundy); text-decoration: underline; cursor: pointer; }
 .text-btn:disabled { opacity: .5; cursor: default; }
-#card { scroll-margin-top: 72px; }
+#card { scroll-margin-top: 116px; } /* 상단 메뉴가 두 줄로 접혀도 제목이 가려지지 않게 */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
 
@@ -383,7 +383,10 @@ kbd { font-family: inherit; border: 2px solid var(--ink); border-bottom-width: 3
 .timeline .d { font-size: .8rem; color: var(--muted); }
 @media (max-width: 720px) { .pbook { grid-template-columns: 1fr; } .pbook .pg { border-right: 0; } }
 
-.card-wrap { display: flex; justify-content: center; margin: 32px 0; }
+.card-intro { max-width: 520px; margin: 40px auto 0; text-align: center; }
+.card-intro h2 { color: var(--burgundy); margin: 0 0 6px; font-size: 1.2rem; }
+.card-intro p { margin: 4px 0; font-size: .92rem; line-height: 1.6; }
+.card-wrap { display: flex; justify-content: center; margin: 16px 0 32px; }
 .checkout {
   container-type: inline-size;
   position: relative; width: min(100%, 520px); aspect-ratio: 600 / 840;
