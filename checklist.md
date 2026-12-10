@@ -106,3 +106,7 @@
   - 변경 파일: frontend/public/assets/backgrounds/fg_library_desk.png·fg_library_stools.png(배경에서 오려 낸 책상·의자, 가장자리에서 이어진 바닥·카펫만 투명 처리), frontend/src/pages/library.js(앞 레이어 img 추가), frontend/src/walk.js(.fg 위치·z-index = 아래 가장자리 y), frontend/src/style.css(.map .fg), README.md
   - 검증 결과: npm run build 성공. 로컬 미리보기 로비에서 호담 발 y=620(책상 뒤)일 때 몸이 책상·책·램프에 가려지고 얼굴만 보임, y=720(책상 앞)일 때 책상 위로 보임. 콘솔 오류 없음.
   - 배포 영향 및 후속 작업: 앞마당(나무·가로등·벤치)은 아직 같은 처리가 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 AI Lambda를 Python에서 Node.js로 옮김
+  - 변경 파일: lambda/hodam/index.mjs(신규, 핸들러 index.handler), lambda/hodam/lambda_function.py(삭제), DEPLOY_AWS.md(1-2 함수 만들기를 Node.js 기준으로, 5장 확인 방법), KIRO_DEPLOY.md(연결 확인 문구), frontend/src/local/ai.js(주석)
+  - 검증 결과: 프롬프트·응답 키 검증·형식 오류 1회 재시도·오류 코드(400/502)를 Python 버전과 같게 옮김. 가짜 Bedrock 클라이언트로 node 테스트 8가지 통과(함수 URL·콘솔 이벤트·base64 본문, 재시도, 권한 오류 502, 잘못된 입력 400, 포트폴리오 최근 100편). 실제 AWS에서는 아직 실행하지 않음. 팀이 받은 기존 함수 URL은 다른 코드(noteId)가 올라가 있어 400을 돌려주고 CORS 허용이 없음을 확인.
+  - 배포 영향 및 후속 작업: 기존 Node.js 함수의 코드를 index.mjs로 교체하고 제한 시간 1분, Bedrock 권한, 함수 URL CORS, 예약 동시성을 설정해야 함(DEPLOY_AWS.md 1장). 교체 후 함수 URL로 실제 호출 테스트, frontend/.env.production에 VITE_AI_URL 넣고 npm run deploy로 재배포.

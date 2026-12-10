@@ -27,9 +27,11 @@ Bedrock 콘솔 → **Model access** 에서 `Amazon Nova Lite`(`amazon.nova-lite-
 
 1. Lambda → **함수 생성** → 새로 작성
    - 함수 이름 예: `hodam-ai`
-   - 런타임: **Python 3.12**
-2. **코드** 탭에서 `lambda_function.py` 내용을 저장소의 [`lambda/hodam/lambda_function.py`](lambda/hodam/lambda_function.py)로 바꾸고 **Deploy** 를 누릅니다.
-   - `boto3` 는 Lambda에 기본으로 있어서 계층(Layer)이 필요 없습니다.
+   - 런타임: **Node.js 22.x** (20.x도 가능)
+2. **코드** 탭에서 기존 파일을 모두 지우고 `index.mjs` 파일 하나에 저장소의 [`lambda/hodam/index.mjs`](lambda/hodam/index.mjs) 내용을 넣은 뒤 **Deploy** 를 누릅니다.
+   - **런타임 설정** 의 핸들러가 `index.handler` 인지 확인합니다.
+   - 같은 이름의 `index.js` 가 남아 있으면 그 파일이 먼저 실행될 수 있으니 꼭 지웁니다.
+   - Bedrock SDK(`@aws-sdk/client-bedrock-runtime`)는 Node.js 런타임에 기본으로 있어서 `npm install` 이나 계층(Layer)이 필요 없습니다.
 3. **구성 → 일반 구성 → 편집**
    - 제한 시간: **1분** (기본 3초로는 AI 응답 전에 끊깁니다)
    - 메모리: 256MB면 충분합니다.
@@ -136,8 +138,8 @@ aws s3 cp dist s3://<버킷이름> --recursive --exclude "*" --include "*.html" 
 ## 5. 확인
 
 - 사이트 주소로 접속해 `demo` / `demo1234` 로 로그인합니다. (브라우저에서 처음 열 때 자동으로 만들어짐)
-- 일기를 저장했을 때 도서관 화면에 **기본 요약 모드** 배지가 없고, 요약이 자연스러운 문장이면 Lambda가 연결된 것입니다.
-- 배지가 보이거나 요약이 문장 잘라 붙이기 수준이면 브라우저 개발자 도구 콘솔에서 `호담 AI(Lambda)` 경고를 확인합니다.
+- 일기를 저장했을 때 요약이 자연스러운 문장이고, 개발자 도구 콘솔에 `호담 AI(Lambda)` 경고가 없으면 Lambda가 연결된 것입니다. (**기본 요약 모드** 배지는 개발 서버에서만 보입니다)
+- 요약이 일기 문장을 잘라 붙인 수준이면 브라우저 개발자 도구 콘솔에서 `호담 AI(Lambda)` 경고를 확인합니다.
   - CORS 오류 → 함수 URL의 허용 오리진에 사이트 주소가 정확히 들어 있는지(끝에 `/` 없이) 확인
   - 502 → Lambda **모니터링 → CloudWatch 로그** 에서 Bedrock 권한·모델 액세스 오류 확인
   - 시간 초과 → Lambda 제한 시간이 1분인지 확인
