@@ -56,6 +56,8 @@ function save() {
   }
 }
 const db = () => load();
+/* AI 응답을 기다리는 동안 다른 탭이 저장했을 수 있으니, 기다린 뒤에는 저장소를 다시 읽는다. */
+const reload = () => { memoryDb = null; };
 const entriesOf = u => Object.values(db().entries[u] || {}).sort((a, b) => a.entry_date.localeCompare(b.entry_date));
 const portfoliosOf = u => [...(db().portfolios[u] || [])].sort((a, b) => b.id.localeCompare(a.id));
 const putEntry = (u, e) => { (db().entries[u] ||= {})[e.entry_date] = e; };
@@ -100,6 +102,21 @@ function seed(d) {
   mkUser('friend', '세종개발자', '인공지능사이버보안학과', '인스타: @sejong_dev', addDays(t, -5));
   FRIEND_DIARY.forEach((text, i) => mkEntry('friend', addDays(t, -(5 - i)), text, 'blue'));
   d.matches.push({from_user: 'friend', to_user: 'demo', message: '백엔드 같이 공부하실래요?', status: 'pending'});
+}
+
+const DEMO_USERS = ['demo', 'friend'];
+
+/* 부스 시연용: demo·friend 계정만 처음 상태(오늘 기준 29/30일)로 되돌린다. 다른 계정은 건드리지 않는다. */
+function resetDemo() {
+  const d = db();
+  for (const u of DEMO_USERS) {
+    delete d.users[u];
+    delete d.entries[u];
+    delete d.portfolios[u];
+  }
+  d.matches = d.matches.filter(m => !DEMO_USERS.includes(m.from_user) && !DEMO_USERS.includes(m.to_user));
+  seed(d);
+  return {ok: true};
 }
 
 // ---------------------------------------------------------------------------
@@ -257,6 +274,7 @@ async function saveEntry(body, user) {
 
   const existing = db().entries[user.username]?.[d];
   const analysis = await analyzeEntry(profileOf(user), content);
+  reload();
   const answered = (existing?.followups || []).filter(f => f.a);
   const asked = new Set(answered.map(f => f.q));
   const followups = [...answered, ...(analysis.followup_questions || []).filter(q => !asked.has(q)).map(q => ({q, a: ''}))];
@@ -278,6 +296,7 @@ async function saveFollowups(body, user, d) {
     if (typeof answers[i] === 'string' && answers[i].trim()) f.a = answers[i].trim().slice(0, 1000);
   });
   const analysis = await analyzeEntry(profileOf(user), entry.content, followups);
+  reload();
   analysis.followup_questions = [];
   Object.assign(entry, {followups, analysis, updated_at: nowIso()});
   putEntry(user.username, entry);
@@ -290,6 +309,7 @@ async function saveFollowups(body, user, d) {
 
 async function savePortfolio(user, kind, entries) {
   const data = await generatePortfolio(profileOf(user), entries, kind);
+  reload();
   const stamp = kstNow().toISOString().replace(/\D/g, '').slice(0, 14);
   const p = {id: stamp + Math.random().toString(16).slice(2, 6), kind, data, entry_count: entries.length,
     range_start: entries[0].entry_date, range_end: entries.at(-1).entry_date, created_at: nowIso()};
@@ -404,6 +424,7 @@ const ROUTES = [
   ['GET', '/api/health', () => ({ok: true, ai: aiEnabled()}), false],
   ['POST', '/api/signup', signup, false],
   ['POST', '/api/login', login, false],
+  ['POST', '/api/demo/reset', resetDemo, false],
   ['GET', '/api/me', me, true],
   ['PUT', '/api/me', updateMe, true],
   ['POST', '/api/interest', setInterest, true],

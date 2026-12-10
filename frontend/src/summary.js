@@ -13,7 +13,7 @@ export function renderSummary(el, entryDate, a, followups, interest) {
       <img class="char" src="${asset('character/hodam_' + pose + '.png')}" alt="호담">
       <div class="bubble">
         <span class="name">호담의 하루 요약</span>
-        ${a.source === 'rule' ? '<span class="badge" title="API 키가 없어 규칙 기반으로 요약했어요">기본 요약</span>' : ''}
+        ${a.source === 'rule' && import.meta.env.DEV ? '<span class="badge" title="개발 서버에서만 보이는 표시: AI Lambda 없이 규칙 기반으로 요약했어요">기본 요약</span>' : ''}
         <p class="headline" style="margin:4px 0">${esc(a.headline)}</p>
         <p style="margin:0">${esc(a.summary)}</p>
       </div>

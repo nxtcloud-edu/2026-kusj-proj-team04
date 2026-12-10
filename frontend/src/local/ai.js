@@ -49,13 +49,13 @@ export const FIELDS = {
   '경영·창업': ['창업', '사업', '경영', '회계', '재무', '투자', '주식', '스타트업', '비즈니스', '엑셀', 'ppt'],
   '교육·연구': ['연구', '논문', '실험', '튜터', '과외', '멘토링', '교육', '가르', '학회', '세미나', '리포트', '레포트'],
   '어학·글로벌': ['영어', '토익', '토플', '오픽', '일본어', '중국어', '회화', '교환학생', '번역', '외국어'],
-  '공공·사회': ['봉사', '공무원', '행정', '정책', 'ngo', '사회', '복지', '법', '자격증'],
+  '공공·사회': ['봉사', '공무원', '행정', '정책', 'ngo', '사회', '복지', '법률', '법학', '자격증'],
   '콘텐츠·창작': ['글쓰기', '블로그', '유튜브', '영상', '사진', '음악', '작곡', '소설', '웹툰', '팟캐스트'],
 };
 
 const ACHIEVE_WORDS = ['완료', '완성', '끝냈', '끝났', '마쳤', '마무리', '해냈', '성공', '합격', '통과', '제출', '발표했', '수상',
   '만들었', '배웠', '공부했', '풀었', '읽었', '작성했', '구현', '배포', '참여했', '다녀왔', '수료', '취득',
-  '올렸', '정리했', '연습했', '준비했', '도전했'];
+  '올렸', '정리했', '연습했', '준비했', '도전했', '시연했', '설명했', '해결했', '개선했', '설계했', '분석했', '기여했', '진행했'];
 
 const DEFAULT_RECOMMENDATIONS = {
   '': ['오늘 가장 오래 몰입했던 일을 30분만 더 깊게 파 보기', '관심 가는 분야의 입문 영상 하나 보고 3줄 메모하기'],
@@ -70,6 +70,25 @@ const DEFAULT_RECOMMENDATIONS = {
   '콘텐츠·창작': ['오늘 경험을 짧은 블로그 글로 써 보기', '1분짜리 숏폼 콘텐츠 기획해 보기'],
 };
 
+/* 짧은 키워드가 다른 낱말 속에서 잘못 잡히지 않게 한다.
+ * - 영문 키워드(ai, ui, sns …)는 앞뒤가 영문자가 아닐 때만 인정한다.
+ * - 한글 키워드는 아래 낱말 안에 들어 있는 경우를 빼고 센다. (예: '데이터베이스'의 '데이터') */
+const NOT_KEYWORD = {'데이터': ['데이터베이스'], '사회': ['사회생활'], '영상': ['영상통화']};
+function hasWord(lower, word) {
+  const w = word.toLowerCase();
+  if (/^[a-z0-9]+$/.test(w)) return new RegExp(`(^|[^a-z])${w}($|[^a-z])`).test(lower);
+  let text = lower;
+  for (const longer of NOT_KEYWORD[w] || []) text = text.split(longer).join(' ');
+  return text.includes(w);
+}
+
+/* 고르게 n개 고르기: 앞쪽에 몰리지 않도록 처음·끝을 포함해 간격을 두고 뽑는다. */
+function spread(list, n) {
+  if (list.length <= n) return list;
+  if (n === 1) return [list.at(-1)];
+  return Array.from({length: n}, (_, i) => list[Math.round(i * (list.length - 1) / (n - 1))]);
+}
+
 /* 많이 나온 순서로 [값, 횟수] (같으면 먼저 나온 순서) */
 function mostCommon(counter) {
   return [...counter.entries()].sort((a, b) => b[1] - a[1]);
@@ -80,7 +99,7 @@ function detectFields(text) {
   const lower = text.toLowerCase();
   const scores = new Map();
   for (const [field, words] of Object.entries(FIELDS)) {
-    for (const w of words) if (lower.includes(w.toLowerCase())) count(scores, field);
+    for (const w of words) if (hasWord(lower, w)) count(scores, field);
   }
   return mostCommon(scores).map(([f]) => f);
 }
@@ -91,7 +110,7 @@ function keywordsOf(text, limit = 6) {
   const found = [];
   const lower = text.toLowerCase();
   for (const words of Object.values(FIELDS)) {
-    for (const w of words) if (lower.includes(w.toLowerCase()) && !found.includes(w)) found.push(w);
+    for (const w of words) if (hasWord(lower, w) && !found.includes(w)) found.push(w);
   }
   return found.slice(0, limit);
 }
@@ -117,7 +136,7 @@ export function fallbackAnalysis(profile, content, followups) {
   let achieveSents = sents.filter(s => ACHIEVE_WORDS.some(w => s.includes(w)));
   const interestWords = interest.split(' / ').flatMap(x => FIELDS[x] || []);
   if (interestWords.length) {
-    const related = achieveSents.filter(s => interestWords.some(w => s.toLowerCase().includes(w.toLowerCase())));
+    const related = achieveSents.filter(s => interestWords.some(w => hasWord(s.toLowerCase(), w)));
     achieveSents = [...related, ...achieveSents.filter(s => !related.includes(s))];
   }
   const achieved = achieveSents.length > 0;
@@ -204,11 +223,11 @@ function fallbackPortfolio(profile, entries, kind) {
     title: `${nickname}의 ${interest} 성장 기록`,
     subtitle: `${first} ~ ${last}, ${entries.length}일의 일기로 엮은 ${kind === 'final' ? '포트폴리오' : '중간 포트폴리오'}`,
     introduction: (`${profile.major || ''} 전공으로 ${interest} 분야에 관심을 두고 ${entries.length}일 동안 매일의 경험을 기록했다. ` +
-      `그중 ${achievedN}일은 구체적인 성과를 남겼으며, ${topKw.slice(0, 3).join(', ') || '다양한 활동'}을 중심으로 꾸준히 역량을 쌓았다.`).trim(),
+      `그중 ${achievedN}일은 구체적인 성과를 남겼으며, ${topKw.length ? topKw.slice(0, 3).join(', ') + ' 등' : '다양한 활동'}을 중심으로 꾸준히 역량을 쌓았다.`).trim(),
     core_competencies: topSkills.length ? topSkills.map(s => `${s} — 기록 ${skills.get(s)}회에서 드러남`)
       : [`꾸준함 — ${entries.length}일 연속 기록`],
-    highlights: highlights.slice(0, 8),
-    growth_story: `기록 초반에는 ${first}부터 하루를 돌아보는 습관을 만들었고, 이후 ${topKw.slice(0, 4).join(', ') || '여러 활동'}으로 ` +
+    highlights: spread(highlights, 8),
+    growth_story: `기록 초반에는 ${first}부터 하루를 돌아보는 습관을 만들었고, 이후 ${topKw.length ? topKw.slice(0, 4).join(', ') + ' 등' : '여러 활동'}으로 ` +
       '관심의 폭을 넓혔다. 매일 남긴 요약과 추가 질문 답변을 통해 경험을 \'상황-행동-결과\'로 정리하는 힘을 길렀다.',
     recommended_roles: known ? [`${interest} 관련 인턴`, `${interest} 프로젝트 팀원`] : ['대외활동 기획 팀원', '프로젝트 팀원'],
     next_steps: ['대표 경험 1개를 골라 결과물(링크·사진)과 함께 정리하기', '관심사 매칭으로 함께할 팀원 찾기'],

@@ -74,9 +74,11 @@ export function thinkingHTML(text) {
 
 /* 로그인 확인 + 상단 메뉴. setup:false 이면 기간 설정 전이어도 통과 */
 export async function boot(active, {setup = true} = {}) {
-  if (!getToken()) { go('index'); throw new Error('login required'); }
+  // 다른 화면으로 보내는 중에는 이 페이지의 나머지 코드를 멈춘다. (오류를 던지면 콘솔에 Uncaught 가 남는다)
+  const stop = () => new Promise(() => {});
+  if (!getToken()) { go('index'); return stop(); }
   const me = await api('/api/me');
-  if (setup && !me.user.period_days) { go('setup'); throw new Error('setup required'); }
+  if (setup && !me.user.period_days) { go('setup'); return stop(); }
   renderTopbar(active);
   startReminder(me);
   return me;

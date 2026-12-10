@@ -31,7 +31,7 @@ app.innerHTML = `
   ${reminder ? `<div class="reminder ${reminder.level}">
     <img src="${asset('character/hodam_sleep.png')}" alt="">
     <div style="flex:1"><b>작성 알림</b><br>${esc(reminder.text)}</div>
-    <a class="btn" href="${link('shelf')}">책 꺼내기</a>
+    <a class="btn" href="${deskHref}">책 꺼내기</a>
   </div>` : ''}
 
   <section class="map-wrap">
@@ -62,9 +62,9 @@ app.innerHTML = `
         <div class="stat"><b>D-${prog.remaining_days}</b>${prog.end}</div>
       </div>
       <p class="muted" style="margin:8px 0 0">관심 분야: <b>${esc(u.interest || '아직 없음 (일기를 쓰면 추천해 드려요)')}</b>
-        ${me.ai_enabled ? '' : '<span class="badge" title="VITE_AI_URL(호담 AI Lambda)이 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>'}</p>
+        ${me.ai_enabled || !import.meta.env.DEV ? '' : '<span class="badge" title="개발 서버에서만 보이는 표시: VITE_AI_URL(호담 AI Lambda)이 없어 규칙 기반 요약을 사용 중">기본 요약 모드</span>'}</p>
       <div class="btn-row mt">
-        <a class="btn" href="${link('shelf')}"><img src="${asset('icons/32/icon_pencil.png')}" alt="">${prog.wrote_today ? '오늘 일기 다시 보기' : '오늘 일기 쓰기'}</a>
+        <a class="btn" href="${deskHref}"><img src="${asset('icons/32/icon_pencil.png')}" alt="">${prog.wrote_today ? '오늘 일기 다시 보기' : '오늘 일기 쓰기'}</a>
         ${prog.complete ? (prog.final_id
           ? `<a class="btn sage" href="${link('book', {id: prog.final_id})}">포트폴리오 보기</a>`
           : '<button class="btn sage" id="make-final" type="button">포트폴리오 엮기</button>') : ''}

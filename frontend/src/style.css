@@ -140,6 +140,9 @@ input[type=text], input[type=password], input[type=number], input[type=date], se
 input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 .req { color: #d32f2f; font-weight: 700; margin-left: 2px; }
 .hint { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
+.text-btn { background: none; border: 0; padding: 0; margin-left: 6px; font: inherit; color: var(--burgundy); text-decoration: underline; cursor: pointer; }
+.text-btn:disabled { opacity: .5; cursor: default; }
+#card { scroll-margin-top: 72px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
 
