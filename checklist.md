@@ -50,3 +50,23 @@
 - [x] AGENTS.md와 releases/README.md에 가이드 연결
 - [x] 기존 deploy.mjs 및 빌드 설정과 명령 비교, 문서 경로와 git diff --check 확인
 - 문서 작업이며 AWS 업로드는 수행하지 않음. 운영 배포·검증은 배포 담당자가 기록할 것.
+
+## 2026-12-09 / starrym2010 / dev/starrym2010
+- [x] 2026-12-09 / starrym2010 / dev/starrym2010 / 호담 AI를 Lambda 함수 URL + Bedrock(Nova Lite, us-east-1)으로 전환하고 불필요한 파일 정리
+  - 변경 파일: lambda/hodam/lambda_function.py(신규), frontend/src/local/ai.js, frontend/src/common.js, frontend/src/pages/index.js·book.js·library.js, frontend/src/local/server.js·seed.js, frontend/.env.example, frontend/.env.development, frontend/package.json·package-lock.json, frontend/scripts/deploy.mjs, .gitignore, DEPLOY_AWS.md, KIRO_DEPLOY.md, README.md. 삭제: app.py, ai.py, db.py, seed_demo.py, requirements.txt, Dockerfile, .dockerignore, .env.example, templates/, static/, backend/, template.yaml, samconfig.toml, releases/
+  - 검증 결과: Lambda 핸들러 단위 테스트(가짜 Bedrock) 통과. npm run build 성공(HTML 9개, 번들에 Gemini 코드 없음). 로컬 브라우저에서 가짜 Bedrock 함수 URL로 요약·추가 질문·최종 포트폴리오 확인, Lambda 중단 시 규칙 기반 요약 전환 확인. deploy.mjs의 localhost 차단 확인. 실제 AWS Lambda·Bedrock 호출은 미검증(자격 증명 없음).
+  - 배포 영향 및 후속 작업: 브라우저의 Gemini 직접 호출과 VITE_GEMINI_API_KEY, VITE_API_URL 원격 모드 제거. 데이터 저장 방식(localStorage)은 그대로라 기존 계정 영향 없음. AI를 켜려면 DEPLOY_AWS.md 1장대로 Lambda를 만들고 VITE_AI_URL을 넣어 다시 빌드. VITE_AI_URL 없이 배포하면 기본 요약 모드.
+
+## 2026-12-10 / starrym2010 / dev/starrym2010
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 웹페이지 사용 점검 후 README 한계·버그와 협업 문서 정리
+  - 변경 파일: README.md(한계 및 버그), AGENTS.md, checklist.md, DEPLOY_AWS.md, KIRO_DEPLOY.md
+  - 검증 결과: 로컬 빌드(npm run build → vite preview)에서 신규 가입 → 내 정보 → 앞마당 → 로비 → 책장 → 일기 → 포트폴리오 → 매칭, demo 계정 쪽지 → 중간 포트폴리오 → 30일째 일기 → 최종 포트폴리오 → 대출증까지 직접 사용. 운영 사이트(kusj-dl-37-s3) 응답 확인: index·entrance 200, 번들은 dev/starrym2010 빌드와 같음, VITE_AI_URL 미설정, HTML·번들에 Cache-Control 없음. 코드 변경 없음, 문서만 수정.
+  - 배포 영향 및 후속 작업: 배포 영향 없음. 부스(12-15) 전에 고칠 후보: demo 계정 초기화 방법, 개발자용 안내 문구 숨기기, 키워드 오탐·조사 오류, 한글 아이디 안내, 재배포 시 npm run deploy로 HTML no-cache 설정. 자세한 내용은 README "한계 및 버그".
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 사이트 폰트를 픽셀 폰트 Mona 12(한국어 텍스트판)로 변경
+  - 변경 파일: frontend/public/assets/fonts/Mona12TextKR.woff2·Mona12TextKR-Bold.woff2·OFL-Mona.txt(신규), frontend/src/style.css(@font-face, --serif·--sans), HTML 9개(Google Fonts 링크 제거, 폰트 preload)
+  - 검증 결과: npm run build 성공, dist/assets/fonts에 폰트 포함. 로컬 미리보기에서 Mona12 400·700 로드와 한글 글리프 확인, 로비·일기·포트폴리오 화면 레이아웃 이상 없음.
+  - 배포 영향 및 후속 작업: 외부 Google Fonts 요청이 없어짐. 폰트 파일이 약 1.6MB 늘어나 첫 접속이 조금 느려질 수 있음(이후 캐시). 라이선스는 SIL OFL 1.1이며 OFL-Mona.txt를 함께 배포.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / README 알려진 버그 수정
+  - 변경 파일: frontend/src/local/server.js(AI 응답 후 저장소 다시 읽기, POST /api/demo/reset), frontend/src/local/ai.js(키워드 단어 단위 매칭·제외어, 조사, 성과 표현 추가, 대표 경험 고르게 선택), frontend/src/pages/index.js(시연 계정 안내·초기화 버튼, 아이디 안내 문구), frontend/src/pages/library.js(책 꺼내기·오늘 일기 쓰기 → 오늘 일기, 배지는 개발 서버에서만), frontend/src/pages/book.js·summary.js(개발자 안내는 개발 서버에서만), frontend/src/common.js(설정 전 이동 시 오류 대신 멈춤), frontend/src/style.css(text-btn, #card 여백), README.md
+  - 검증 결과: npm run build 성공, 빌드 번들에 개발자용 문구 없음. 로컬 미리보기에서 시연 계정 초기화(demo 30편·포트폴리오 2권 → 29편·0권, visitor 계정 유지), 한글 아이디 안내 문구, 아이디 고친 뒤 가입 성공, 설정 전 책장 접근 시 새 콘솔 오류 없음, 로비 버튼 → write.html?date=오늘, "시연했다" 성과 인식, 최종 포트폴리오에서 공공·사회 오탐 없음·조사 정상·대표 경험 11-11~12-10 고르게, 대출증 보기 위치 확인. 기존 demo 일기의 요약은 초기화해야 새 규칙으로 다시 만들어짐.
+  - 배포 영향 및 후속 작업: 저장 형식 변경 없음, 기존 계정 영향 없음. 운영 반영은 KIRO_DEPLOY.md 절차로 npm run deploy 사용(HTML no-cache). 남은 문제: 로그인마다 앞마당 거치기(의도된 연출), AI 대기 시간, 운영 Cache-Control 없음.

@@ -1,4 +1,19 @@
 /* 경험 도서관 — 민음사 세계문학전집 톤 + 픽셀 아트 */
+
+/* 픽셀 폰트 Mona 12 (한국어 텍스트판). SIL OFL 1.1, 라이선스: /assets/fonts/OFL-Mona.txt */
+@font-face {
+  font-family: "Mona12";
+  src: url(/assets/fonts/Mona12TextKR.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mona12";
+  src: url(/assets/fonts/Mona12TextKR-Bold.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --cream: #FBF6EE;
   --wall: #F3EADC;
@@ -11,8 +26,8 @@
   --wood: #D6A874;
   --ink: #342632;
   --muted: #7d6b72;
-  --serif: "Gowun Batang", "Noto Serif KR", serif;
-  --sans: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+  --serif: "Mona12", "Noto Sans KR", system-ui, sans-serif;
+  --sans: "Mona12", "Noto Sans KR", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -125,6 +140,9 @@ input[type=text], input[type=password], input[type=number], input[type=date], se
 input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 .req { color: #d32f2f; font-weight: 700; margin-left: 2px; }
 .hint { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
+.text-btn { background: none; border: 0; padding: 0; margin-left: 6px; font: inherit; color: var(--burgundy); text-decoration: underline; cursor: pointer; }
+.text-btn:disabled { opacity: .5; cursor: default; }
+#card { scroll-margin-top: 72px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
 

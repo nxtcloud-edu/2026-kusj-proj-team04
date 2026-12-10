@@ -11,8 +11,5 @@
   },
   "devDependencies": {
     "vite": "^6.3.5"
-  },
-  "dependencies": {
-    "@google/genai": "^3.8.0"
   }
 }

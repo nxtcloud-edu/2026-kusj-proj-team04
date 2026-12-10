@@ -1,4 +1,4 @@
-import {REQ, LOCAL_MODE, api, asset, getToken, go, setToken, showFlash} from '../common.js';
+import {REQ, api, asset, getToken, go, setToken, showFlash} from '../common.js';
 
 const app = document.getElementById('app');
 
@@ -21,7 +21,7 @@ app.innerHTML = `
           <p style="margin:0">안녕하세요! 저는 이 도서관 사서 호담이에요. 하루하루의 기록을 모아 <b>책 모양 포트폴리오</b>로 엮어 드릴게요.</p>
         </div>
       </div>
-      ${LOCAL_MODE ? '<p class="hint">현재 브라우저 저장 모드예요. 가입한 브라우저와 같은 사이트 주소에서 로그인해 주세요. localhost와 127.0.0.1의 계정은 별도로 저장돼요.</p>' : ''}
+      <p class="hint">계정과 일기는 이 브라우저에 저장돼요. 가입한 브라우저와 같은 사이트 주소에서 로그인해 주세요. localhost와 127.0.0.1의 계정은 별도로 저장돼요.</p>
       <div id="msg" role="alert"></div>
       <div class="tabs mt" role="tablist">
         <button type="button" class="on" data-tab="login">도서관 출입</button>
@@ -33,6 +33,8 @@ app.innerHTML = `
         <label for="l-pw">비밀번호 ${REQ}</label>
         <input id="l-pw" type="password" name="password" required autocomplete="current-password">
         <div class="btn-row mt"><button class="btn" type="submit">입장하기</button></div>
+        <p class="hint mt">시연 계정: <b>demo</b> / <b>demo1234</b>
+          <button type="button" class="text-btn" id="demo-reset">처음 상태로 되돌리기</button></p>
       </form>
       <form data-panel="signup" hidden>
         <label for="s-id">아이디 ${REQ} <span class="muted">(영문·숫자 3자 이상)</span></label>
@@ -47,6 +49,28 @@ app.innerHTML = `
   </div>`;
 
 showFlash(document.getElementById('msg'));
+
+// 한글 등 허용되지 않는 아이디는 브라우저 기본 문구 대신 이유를 알려 준다.
+const idInput = document.getElementById('s-id');
+const ID_RULE = '아이디는 영문, 숫자와 _ . - 만 써서 3~30자로 만들어 주세요. (한글은 닉네임에 써 주세요)';
+const clearIdRule = () => idInput.setCustomValidity('');
+idInput.addEventListener('input', clearIdRule);
+idInput.addEventListener('change', clearIdRule);
+idInput.addEventListener('invalid', () => {
+  if (idInput.validity.patternMismatch) idInput.setCustomValidity(ID_RULE);
+});
+
+document.getElementById('demo-reset').addEventListener('click', async e => {
+  if (!confirm('시연 계정(demo·friend)의 일기와 포트폴리오를 지우고 처음 상태(29/30일)로 되돌릴까요?\n다른 계정은 그대로 남아요.')) return;
+  e.target.disabled = true;
+  try {
+    await api('/api/demo/reset', {});
+    document.getElementById('msg').innerHTML = '<div class="flash mt">시연 계정을 처음 상태로 되돌렸어요. demo / demo1234 로 입장해 보세요.</div>';
+  } catch (err) {
+    document.getElementById('msg').innerHTML = `<div class="flash mt">${err.message}</div>`;
+  }
+  e.target.disabled = false;
+});
 
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
