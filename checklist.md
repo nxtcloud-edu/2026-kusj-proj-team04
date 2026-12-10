@@ -98,3 +98,7 @@
   - 변경 파일: frontend/public/assets/character/hodam_{idle,wave,cheer,surprise,think,read,sleep}.png (avatar는 그대로)
   - 검증 결과: 파일 이름이 코드와 같아 코드 변경 없음. npm run build 성공, 이미지 버전값 24c3d046으로 바뀌어 캐시 없이 새 그림 표시.
   - 배포 영향 및 후속 작업: 이미지가 각 1024×1024·약 1.2~1.4MB(캐릭터 폴더 합계 약 8.9MB)라 첫 접속 시 로딩이 길어질 수 있음. 그림마다 캐릭터 크기와 아래 여백(0~104px)이 달라 로비에서 idle↔wave 전환 시 크기·위치가 바뀌어 보일 수 있음. 배경에 거의 투명한 얼룩 픽셀이 있음. hodam_avatar.png는 예전 그림. 필요하면 같은 크기로 잘라 줄이는 작업 필요.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 새 호담 그림 7종을 같은 기준으로 정렬하고 용량 줄임, avatar를 새 그림으로
+  - 변경 파일: frontend/public/assets/character/hodam_*.png (8종), frontend/src/style.css(.hodam .char 140→200px·모바일 90→130px, .reminder img 72→96px, .thinking img 110→160px, .map .player 8.3%→14.4%)
+  - 검증 결과: 반투명 얼룩(알파 64 이하) 제거, 이마~눈 높이 머리 너비를 220px로 맞춰 7장을 같은 424×328 캔버스에 발끝 아래·머리 가운데로 정렬, 256색으로 저장. 캐릭터 폴더 8.9MB → 124KB(장당 8~17KB). avatar는 새 idle 얼굴로 128×108. npm run build 성공(이미지 버전 f10e71eb). 로컬 미리보기 로비에서 idle과 wave의 화면 위치·크기가 같음(128×99), 말풍선 호담 200×155 표시 확인.
+  - 배포 영향 및 후속 작업: 그림 원본(1024px)은 커밋 f9d0ef4에 남아 있음. 그림을 다시 바꿀 때는 같은 캔버스 기준으로 맞춰야 화면 크기가 일정함.
