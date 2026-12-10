@@ -74,3 +74,7 @@
   - 변경 파일: frontend/src/walk.js(뒤로가기로 페이지가 복원될 때 pageshow에서 캐릭터를 기본 모습으로, 이동 키·목적지 초기화), frontend/public/assets/backgrounds/bg_library_hall.png(카펫이 덮은 가운데 책장 두 개의 아래 모서리를 같은 모양 책장 픽셀로 다시 그림), README.md
   - 검증 결과: npm run build 성공. 로컬 미리보기에서 앞마당 → 도서관 입장 → 뒤로가기 후 hodam_idle.png 확인, 복원(persisted) pageshow 재현 시 hodam_wave → hodam_idle 확인. 로비 화면에서 카펫이 책장 뒤에 보임.
   - 배포 영향 및 후속 작업: 저장 데이터 영향 없음. 배경 PNG는 1주 캐시라 재배포 직후 예전 그림이 보이면 새로고침.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 캐릭터 이미지를 원본 캐릭터 시트에 맞게 다시 그림
+  - 변경 파일: frontend/public/assets/character/hodam_{idle,wave,cheer,surprise,think,read,sleep,avatar}.png
+  - 검증 결과: 팀 원본 캐릭터 시트 2장(카카오톡 공유 이미지)의 특징(王자 이마 무늬, 볼 줄무늬, 세로로 긴 눈, 넓은 흰 입가, 네모 귀와 흰 귀털, 버건디 조끼·흰 깃·분홍 넥타이, 흰 손발, 주황 꼬리, 볼터치 없음)을 반영해 같은 기본형에서 포즈 8개를 그림(1칸 = 6px). npm run build 성공, 로컬 미리보기에서 앞마당·로비 플레이어, 로그인 화면(wave), 일기 요약(read) 표시 확인.
+  - 배포 영향 및 후속 작업: 파일 이름이 같아 코드 변경 없음. 이미지는 1주 캐시라 재배포 직후 예전 그림이 보이면 새로고침. 포즈를 더 다듬으려면 원본 시트와 비교해 픽셀 단위로 조정.
