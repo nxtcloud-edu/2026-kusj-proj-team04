@@ -118,3 +118,7 @@
   - 변경 파일: frontend/src/local/ai.js(포트폴리오 대기 50초 → 70초), frontend/.env.example(주석의 람다 파일 이름), README.md(대기 시간). frontend/.env.production(VITE_AI_URL)은 로컬에만 만들고 커밋하지 않음
   - 검증 결과: 교체한 Lambda(Node.js + Gemini)를 운영 주소 Origin으로 실제 호출 — 하루 요약 200(첫 호출 11.6초, 이후 5.1초), 일기 30편 포트폴리오 200(30.0초), CORS 허용 확인, 응답이 일기 내용 기반의 자연스러운 문장. npm run build 성공, 함수 URL이 번들에 들어가고 API 키는 dist에 없음, 배포 스크립트의 localhost 차단 검사 통과. 운영 사이트 화면에서의 확인은 배포 후 필요.
   - 배포 영향 및 후속 작업: 배포하는 곳(EC2 등)에도 frontend/.env.production에 VITE_AI_URL을 넣고 빌드해야 AI가 켜짐(파일이 git에 없음). npm run deploy로 올린 뒤 demo 계정으로 일기 저장·포트폴리오 생성, 개발자 도구에 CORS·호담 AI 경고 없는지 확인. 로컬 미리보기에서 AI를 보려면 함수 URL CORS에 http://localhost:4173 추가 필요.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 하루 요약에서 역량과 겹치는 키워드를 한 번만 표시
+  - 변경 파일: frontend/src/summary.js(역량·키워드 칩을 대소문자·띄어쓰기 무시하고 중복 제거, 역량 쪽을 우선)
+  - 검증 결과: 운영 사이트에서 Gemini 요약에 '디버깅'이 역량·키워드에 두 번 보이는 것을 사용자가 확인. npm run build 성공. 로컬 미리보기에서 역량 [디버깅, 문제 해결, 웹 개발] + 키워드 [로그인 오류, 디버깅, Web 개발, 문제해결, …]일 때 키워드에서 디버깅·문제해결이 빠짐, 콘솔 오류 없음. 테스트로 바꾼 demo 데이터는 되돌림.
+  - 배포 영향 및 후속 작업: 화면 표시만 바뀌고 저장 데이터·매칭 계산은 그대로. 다음 배포에 포함.
