@@ -83,3 +83,12 @@ EC2의 서비스명·도메인·TLS·프록시·DB 디스크·보안 그룹은 �
 - 최신 origin/main을 fetch하여 기존 작업 기반과 같은 커밋임을 확인. 다른 팀원의 dev/Jeongbin 업데이트는 가져오기만 했고 수정/병합하지 않았다.
 - 원격 push와 병합 결과는 실제 확인 후 추가 기록한다. 기존 운영 환경/스피커 청취/자료 이전 미검증 사항은 계속 유효하다.
 - 원격 공유 결과: junyoung push 성공, GitHub PR #6 생성(https://github.com/nxtcloud-edu/2026-kusj-proj-team04/pull/6). GitHub에 등록된 CI/check run은 없어 로컬 사전 검증과 GitHub mergeability/보호 규칙을 기준으로 조건부 병합한다. 최종 병합 여부와 커밋은 해당 PR 및 main의 Git 이력에 남기며 확인 전 성공으로 기록하지 않는다. 실제 AWS 변경은 하지 않았다.
+
+## 2026-12-10 / junyoung / 마당을 거쳐 도서관에 들어가는 동선
+사용자의 의도를 재확인하여 로그인 시 내부 직행을 마당 시작으로 교정했다. 이전 내부 직행 기록은 당시 구현 이력이며 현재 동선은 “로그인/유지 세션/최초 설정 → entrance 마당 → 문으로 걸어 이동 → library 로비”다.
+- frontend/src/pages/index.js: 신규 로그인과 유지 세션 처리 두 곳의 목적지를 entrance로 변경. 미설정 사용자는 기존 setup 보호 유지.
+- frontend/src/pages/setup.js: 최초 설정만 entrance로 보내고 기존 프로필 수정은 library 복귀 유지.
+- README.md, KIRO_DEPLOY_PROMPT.md, KIRO_DEPLOY.md에 현재 동선 반영. 계절/걷기/인증/채팅/API/DB는 변경하지 않음.
+- 최신 origin/main에 팀원이 추가한 public/about.html 및 intro-assets가 있어 최신 main을 fast-forward로 받아 그대로 보존했다. 해당 파일은 수정하지 않았다.
+- 검증: frontend lint와 10 HTML build(configLoader runner) 통과. 실제 브라우저 유지 세션 index→마당, 로그아웃/로그인→마당, 문 클릭 후 걷기→로비 도착 확인. 최초 설정 분기는 코드 대조했으며 신규 가입 전체 경로 실기 재검증은 하지 않았다.
+- 백엔드나 migration 변경 없음. 반영 시 프론트 빌드/기존 S3 재배포만 필요. 실제 AWS 변경은 하지 않았다.
