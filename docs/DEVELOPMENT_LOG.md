@@ -82,3 +82,4 @@ EC2의 서비스명·도메인·TLS·프록시·DB 디스크·보안 그룹은 �
 - README.md, AGENTS.md, .kiro/steering/deployment.md, KIRO_DEPLOY.md에 진입 파일 안내 추가. 운영 경로/IP/서비스 이름을 추측하지 않았다.
 - 최신 origin/main을 fetch하여 기존 작업 기반과 같은 커밋임을 확인. 다른 팀원의 dev/Jeongbin 업데이트는 가져오기만 했고 수정/병합하지 않았다.
 - 원격 push와 병합 결과는 실제 확인 후 추가 기록한다. 기존 운영 환경/스피커 청취/자료 이전 미검증 사항은 계속 유효하다.
+- 원격 공유 결과: junyoung push 성공, GitHub PR #6 생성(https://github.com/nxtcloud-edu/2026-kusj-proj-team04/pull/6). GitHub에 등록된 CI/check run은 없어 로컬 사전 검증과 GitHub mergeability/보호 규칙을 기준으로 조건부 병합한다. 최종 병합 여부와 커밋은 해당 PR 및 main의 Git 이력에 남기며 확인 전 성공으로 기록하지 않는다. 실제 AWS 변경은 하지 않았다.

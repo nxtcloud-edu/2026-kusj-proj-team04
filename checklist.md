@@ -190,4 +190,4 @@
 - [x] backend/deploy/library-api.service.example: 실제 서버값 치환이 필요한 참고 템플릿 작성, 자동 설치하지 않음
 - [x] README/AGENTS/steering/KIRO_DEPLOY에 위 파일 경로 연결
 - [ ] 실제 Linux/systemd 서비스 설치·실행: EC2 접근/배포는 이번 요청 범위 밖
-- [ ] junyoung 원격 push 및 main 병합: 사용자 명시 승인됨, 실제 원격 결과 확인 후 상태 기록
+- [x] junyoung 원격 push 및 main 병합 요청을 PR #6으로 등록: https://github.com/nxtcloud-edu/2026-kusj-proj-team04/pull/6 (실제 최종 병합 결과는 GitHub PR/merge commit 이력 참조)
