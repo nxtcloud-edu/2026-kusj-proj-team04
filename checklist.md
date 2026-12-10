@@ -62,3 +62,7 @@
   - 변경 파일: README.md(한계 및 버그), AGENTS.md, checklist.md, DEPLOY_AWS.md, KIRO_DEPLOY.md
   - 검증 결과: 로컬 빌드(npm run build → vite preview)에서 신규 가입 → 내 정보 → 앞마당 → 로비 → 책장 → 일기 → 포트폴리오 → 매칭, demo 계정 쪽지 → 중간 포트폴리오 → 30일째 일기 → 최종 포트폴리오 → 대출증까지 직접 사용. 운영 사이트(kusj-dl-37-s3) 응답 확인: index·entrance 200, 번들은 dev/starrym2010 빌드와 같음, VITE_AI_URL 미설정, HTML·번들에 Cache-Control 없음. 코드 변경 없음, 문서만 수정.
   - 배포 영향 및 후속 작업: 배포 영향 없음. 부스(12-15) 전에 고칠 후보: demo 계정 초기화 방법, 개발자용 안내 문구 숨기기, 키워드 오탐·조사 오류, 한글 아이디 안내, 재배포 시 npm run deploy로 HTML no-cache 설정. 자세한 내용은 README "한계 및 버그".
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 사이트 폰트를 픽셀 폰트 Mona 12(한국어 텍스트판)로 변경
+  - 변경 파일: frontend/public/assets/fonts/Mona12TextKR.woff2·Mona12TextKR-Bold.woff2·OFL-Mona.txt(신규), frontend/src/style.css(@font-face, --serif·--sans), HTML 9개(Google Fonts 링크 제거, 폰트 preload)
+  - 검증 결과: npm run build 성공, dist/assets/fonts에 폰트 포함. 로컬 미리보기에서 Mona12 400·700 로드와 한글 글리프 확인, 로비·일기·포트폴리오 화면 레이아웃 이상 없음.
+  - 배포 영향 및 후속 작업: 외부 Google Fonts 요청이 없어짐. 폰트 파일이 약 1.6MB 늘어나 첫 접속이 조금 느려질 수 있음(이후 캐시). 라이선스는 SIL OFL 1.1이며 OFL-Mona.txt를 함께 배포.

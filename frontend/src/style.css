@@ -1,4 +1,19 @@
 /* 경험 도서관 — 민음사 세계문학전집 톤 + 픽셀 아트 */
+
+/* 픽셀 폰트 Mona 12 (한국어 텍스트판). SIL OFL 1.1, 라이선스: /assets/fonts/OFL-Mona.txt */
+@font-face {
+  font-family: "Mona12";
+  src: url(/assets/fonts/Mona12TextKR.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mona12";
+  src: url(/assets/fonts/Mona12TextKR-Bold.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --cream: #FBF6EE;
   --wall: #F3EADC;
@@ -11,8 +26,8 @@
   --wood: #D6A874;
   --ink: #342632;
   --muted: #7d6b72;
-  --serif: "Gowun Batang", "Noto Serif KR", serif;
-  --sans: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+  --serif: "Mona12", "Noto Sans KR", system-ui, sans-serif;
+  --sans: "Mona12", "Noto Sans KR", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
