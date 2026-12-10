@@ -13,7 +13,7 @@ Kiro 또는 배포 담당자는 실제 업로드 전에 이 문서, `AGENTS.md`,
 - 기존 버킷: `kusj-dl-37-s3`, 기존 웹사이트 주소 기준 리전 `us-east-1` (CLI로 실제 대상 확인)
 - 사이트: http://kusj-dl-37-s3.s3-website-us-east-1.amazonaws.com/
 - 포함 기능: 관심 분야 복수 선택, 로그인·최초 설정 후 야외 앞마당, 문 앞 Enter/Space 입장, 재로그인 시 계정 소실 방지, 팀 체크리스트.
-- 호담 AI(선택): `lambda/hodam` Lambda 함수 URL + Bedrock(Nova Lite, us-east-1). 콘솔 설정은 [DEPLOY_AWS.md](DEPLOY_AWS.md) 1장.
+- 호담 AI(선택): `lambda/hodam` Lambda 함수 URL(Node.js, us-east-1) + Gemini API. 키는 Lambda 환경 변수 `GEMINI_API_KEY`에만. 콘솔 설정은 [DEPLOY_AWS.md](DEPLOY_AWS.md) 1장.
 
 ## 1. 배포 전 확인
 
@@ -39,7 +39,7 @@ aws s3api get-bucket-website --bucket kusj-dl-37-s3 --region us-east-1
 
 - [ ] `.env.production`, `.env.local`, 상위 셸의 `VITE_AI_URL` 등 실제 빌드에 영향을 주는 설정을 확인. 값을 커밋하지 않기.
 - [ ] `VITE_AI_URL`은 비우거나(기본 요약 모드) 담당자가 확인한 호담 AI Lambda 함수 URL만 넣기. `localhost`, `127.0.0.1` 주소를 배포에 포함하지 않기 (`npm run deploy`가 감지하면 중단).
-- [ ] AI Lambda 없이 기본 요약 모드로 배포 가능. 브라우저 빌드에 API 키를 넣지 않기 (Bedrock 권한은 Lambda 실행 역할에만).
+- [ ] AI Lambda 없이 기본 요약 모드로 배포 가능. 브라우저 빌드에 API 키를 넣지 않기 (Gemini 키는 Lambda 환경 변수에만).
 - [ ] Lambda를 연결할 때는 함수 URL CORS 허용 오리진에 운영 사이트 주소가 있는지, 제한 시간이 1분인지 확인.
 - [ ] 브라우저 데이터 삭제, localStorage 초기화, 계정 재생성으로 로그인 문제를 해결하려고 하지 않기.
 
@@ -105,7 +105,7 @@ AWS CLI를 쓸 수 없으면 S3 콘솔에서 `dist` **안의 내용물**을 버�
 - [ ] 관심 분야 2개와 직접 입력 저장 후 재진입·새로고침해 선택 유지. 없음 선택 시 다른 항목 해제.
 - [ ] 앞마당 방향키/WASD 이동, 문 앞 Enter/Space 입장, 문 클릭 이동·입장, 모바일 터치 조작 확인.
 - [ ] 도서관에서 기존 책장·일기·포트폴리오 화면 정상 접근 확인.
-- [ ] AI Lambda를 연결했다면 일기 저장 후 '기본 요약 모드' 배지가 없고, 개발자 도구에 CORS·`호담 AI(Lambda)` 경고가 없는지 확인.
+- [ ] AI Lambda를 연결했다면 일기 저장 후 요약이 자연스러운 문장이고, 개발자 도구에 CORS·`호담 AI(Lambda)` 경고가 없는지 확인. ('기본 요약 모드' 배지는 개발 서버에서만 보임)
 - [ ] HTML CacheControl 확인 (권한이 있을 때):
 
 ```sh

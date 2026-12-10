@@ -106,3 +106,19 @@
   - 변경 파일: frontend/public/assets/backgrounds/fg_library_desk.png·fg_library_stools.png(배경에서 오려 낸 책상·의자, 가장자리에서 이어진 바닥·카펫만 투명 처리), frontend/src/pages/library.js(앞 레이어 img 추가), frontend/src/walk.js(.fg 위치·z-index = 아래 가장자리 y), frontend/src/style.css(.map .fg), README.md
   - 검증 결과: npm run build 성공. 로컬 미리보기 로비에서 호담 발 y=620(책상 뒤)일 때 몸이 책상·책·램프에 가려지고 얼굴만 보임, y=720(책상 앞)일 때 책상 위로 보임. 콘솔 오류 없음.
   - 배포 영향 및 후속 작업: 앞마당(나무·가로등·벤치)은 아직 같은 처리가 없음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 AI Lambda를 Python에서 Node.js로 옮김
+  - 변경 파일: lambda/hodam/index.mjs(신규, 핸들러 index.handler), lambda/hodam/lambda_function.py(삭제), DEPLOY_AWS.md(1-2 함수 만들기를 Node.js 기준으로, 5장 확인 방법), KIRO_DEPLOY.md(연결 확인 문구), frontend/src/local/ai.js(주석)
+  - 검증 결과: 프롬프트·응답 키 검증·형식 오류 1회 재시도·오류 코드(400/502)를 Python 버전과 같게 옮김. 가짜 Bedrock 클라이언트로 node 테스트 8가지 통과(함수 URL·콘솔 이벤트·base64 본문, 재시도, 권한 오류 502, 잘못된 입력 400, 포트폴리오 최근 100편). 실제 AWS에서는 아직 실행하지 않음. 팀이 받은 기존 함수 URL은 다른 코드(noteId)가 올라가 있어 400을 돌려주고 CORS 허용이 없음을 확인.
+  - 배포 영향 및 후속 작업: 기존 Node.js 함수의 코드를 index.mjs로 교체하고 제한 시간 1분, Bedrock 권한, 함수 URL CORS, 예약 동시성을 설정해야 함(DEPLOY_AWS.md 1장). 교체 후 함수 URL로 실제 호출 테스트, frontend/.env.production에 VITE_AI_URL 넣고 npm run deploy로 재배포.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 AI Lambda를 Bedrock 대신 Gemini API로 호출
+  - 변경 파일: lambda/hodam/index.mjs(Bedrock SDK → Gemini generateContent REST, 키는 GEMINI_API_KEY 또는 GOOGLE_API_KEY 환경 변수, 기본 모델 gemini-3.6-flash, 호출 55초 제한, 출력 토큰 4000/8000), DEPLOY_AWS.md(1장 Gemini 키·환경 변수 기준, 502 원인 표), README.md, AGENTS.md, KIRO_DEPLOY.md, frontend/src/local/ai.js(주석)
+  - 검증 결과: 팀 함수 URL에서 새 Node.js 코드 실행·CORS(운영 주소, content-type, POST) 정상 확인. Bedrock 호출은 수업 실행 역할에 권한이 없어 502였음. Gemini 버전은 가짜 fetch로 node 테스트 9가지 통과(정상, 형식 오류·빈 응답 재시도, 403·429 → 502, 키 없음 → 호출 없이 502, GOOGLE_API_KEY 인식, 잘못된 입력 400, 포트폴리오). 실제 Gemini 호출은 콘솔에 코드 교체 후 확인 필요.
+  - 배포 영향 및 후속 작업: Lambda 콘솔에서 index.mjs를 이 버전으로 다시 교체하고, 환경 변수에 키가 GEMINI_API_KEY(또는 GOOGLE_API_KEY) 이름으로 있는지 확인. 실제 응답 시간을 보고 frontend 대기 시간(25초/50초) 조정, VITE_AI_URL 넣어 npm run deploy.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 호담 AI Lambda를 사이트 빌드에 연결, 포트폴리오 대기 시간 70초
+  - 변경 파일: frontend/src/local/ai.js(포트폴리오 대기 50초 → 70초), frontend/.env.example(주석의 람다 파일 이름), README.md(대기 시간). frontend/.env.production(VITE_AI_URL)은 로컬에만 만들고 커밋하지 않음
+  - 검증 결과: 교체한 Lambda(Node.js + Gemini)를 운영 주소 Origin으로 실제 호출 — 하루 요약 200(첫 호출 11.6초, 이후 5.1초), 일기 30편 포트폴리오 200(30.0초), CORS 허용 확인, 응답이 일기 내용 기반의 자연스러운 문장. npm run build 성공, 함수 URL이 번들에 들어가고 API 키는 dist에 없음, 배포 스크립트의 localhost 차단 검사 통과. 운영 사이트 화면에서의 확인은 배포 후 필요.
+  - 배포 영향 및 후속 작업: 배포하는 곳(EC2 등)에도 frontend/.env.production에 VITE_AI_URL을 넣고 빌드해야 AI가 켜짐(파일이 git에 없음). npm run deploy로 올린 뒤 demo 계정으로 일기 저장·포트폴리오 생성, 개발자 도구에 CORS·호담 AI 경고 없는지 확인. 로컬 미리보기에서 AI를 보려면 함수 URL CORS에 http://localhost:4173 추가 필요.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 하루 요약에서 역량과 겹치는 키워드를 한 번만 표시
+  - 변경 파일: frontend/src/summary.js(역량·키워드 칩을 대소문자·띄어쓰기 무시하고 중복 제거, 역량 쪽을 우선)
+  - 검증 결과: 운영 사이트에서 Gemini 요약에 '디버깅'이 역량·키워드에 두 번 보이는 것을 사용자가 확인. npm run build 성공. 로컬 미리보기에서 역량 [디버깅, 문제 해결, 웹 개발] + 키워드 [로그인 오류, 디버깅, Web 개발, 문제해결, …]일 때 키워드에서 디버깅·문제해결이 빠짐, 콘솔 오류 없음. 테스트로 바꾼 demo 데이터는 되돌림.
+  - 배포 영향 및 후속 작업: 화면 표시만 바뀌고 저장 데이터·매칭 계산은 그대로. 다음 배포에 포함.

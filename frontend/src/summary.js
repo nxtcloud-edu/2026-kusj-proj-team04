@@ -22,8 +22,16 @@ export function renderSummary(el, entryDate, a, followups, interest) {
   if (a.achievements && a.achievements.length) {
     html += `<div class="box"><h3>${icon('sparkle')}오늘의 성과</h3><ul>${a.achievements.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   }
-  if ((a.skills && a.skills.length) || (a.keywords && a.keywords.length)) {
-    html += `<div class="box"><h3>${icon('tag')}역량 · 키워드</h3>${list(a.skills)}${list(a.keywords, 'pink')}</div>`;
+  // 같은 낱말이 역량(초록)과 키워드(분홍)에 두 번 보이지 않게, 대소문자·띄어쓰기를 무시하고 한 번만 보여 준다.
+  const seen = new Set();
+  const once = arr => (arr || []).filter(x => {
+    const k = String(x).toLowerCase().replace(/\s+/g, '');
+    if (!k || seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  const skills = once(a.skills), keywords = once(a.keywords);
+  if (skills.length || keywords.length) {
+    html += `<div class="box"><h3>${icon('tag')}역량 · 키워드</h3>${list(skills)}${list(keywords, 'pink')}</div>`;
   }
   if (a.question) {
     html += `<div class="box"><h3>${icon('question')}호담이의 질문</h3><p style="margin:0">${esc(a.question)}</p></div>`;

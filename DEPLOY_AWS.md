@@ -5,48 +5,38 @@
 ```
 브라우저 ──▶ S3 정적 웹사이트 (frontend/dist)
    │          └ 로그인·일기·포트폴리오·매칭은 브라우저 안에서 동작 (데이터는 localStorage)
-   └──(선택)──▶ Lambda 함수 URL (lambda/hodam) ──▶ Amazon Bedrock (Nova Lite)
+   └──(선택)──▶ Lambda 함수 URL (lambda/hodam) ──▶ Google Gemini API
                  └ 호담이의 하루 요약·포트폴리오 문장만 만든다. 데이터는 저장하지 않는다.
 ```
 
 - Lambda를 연결하지 않아도 모든 화면이 **규칙 기반 기본 요약**으로 동작합니다.
-- AI 키는 어디에도 넣지 않습니다. Lambda 실행 역할의 Bedrock 권한으로 호출합니다.
+- Gemini API 키는 **Lambda 환경 변수에만** 둡니다. 코드·문서·`checklist.md`·브라우저 빌드(`VITE_…`)에는 넣지 않습니다.
 - 팀 운영 사이트: 버킷 `kusj-dl-37-s3`, 리전 `us-east-1`
   (http://kusj-dl-37-s3.s3-website-us-east-1.amazonaws.com/). 실제 업로드 절차·백업·검증은 [KIRO_DEPLOY.md](KIRO_DEPLOY.md)를 따릅니다.
 
 ## 1. (선택) 호담 AI Lambda 만들기 — AWS 콘솔
 
-리전은 **미국 동부(버지니아 북부) `us-east-1`** 을 씁니다. 코드도 이 리전의 Bedrock을 부릅니다.
+리전은 **미국 동부(버지니아 북부) `us-east-1`** 을 씁니다. AI는 Google Gemini API를 부르므로 Bedrock 권한이나 IAM 정책 추가가 필요 없습니다.
 
-### 1-1. Bedrock 모델 액세스
+### 1-1. Gemini API 키
 
-Bedrock 콘솔 → **Model access** 에서 `Amazon Nova Lite`(`amazon.nova-lite-v1:0`)가 사용 가능인지 확인합니다.
-꺼져 있으면 액세스를 요청합니다. 안 되어 있으면 호출 시 `AccessDeniedException` 이 납니다.
+[Google AI Studio](https://aistudio.google.com/apikey)에서 API 키를 만듭니다. 키는 아래 1-2의 환경 변수에만 넣습니다.
 
 ### 1-2. 함수 만들기
 
 1. Lambda → **함수 생성** → 새로 작성
    - 함수 이름 예: `hodam-ai`
-   - 런타임: **Python 3.12**
-2. **코드** 탭에서 `lambda_function.py` 내용을 저장소의 [`lambda/hodam/lambda_function.py`](lambda/hodam/lambda_function.py)로 바꾸고 **Deploy** 를 누릅니다.
-   - `boto3` 는 Lambda에 기본으로 있어서 계층(Layer)이 필요 없습니다.
+   - 런타임: **Node.js 22.x** (20.x도 가능)
+2. **코드** 탭에서 기존 파일을 모두 지우고 `index.mjs` 파일 하나에 저장소의 [`lambda/hodam/index.mjs`](lambda/hodam/index.mjs) 내용을 넣은 뒤 **Deploy** 를 누릅니다.
+   - **런타임 설정** 의 핸들러가 `index.handler` 인지 확인합니다.
+   - 같은 이름의 `index.js` 가 남아 있으면 그 파일이 먼저 실행될 수 있으니 꼭 지웁니다.
+   - Node.js 기본 `fetch` 로 Gemini를 불러서 `npm install` 이나 계층(Layer)이 필요 없습니다.
 3. **구성 → 일반 구성 → 편집**
    - 제한 시간: **1분** (기본 3초로는 AI 응답 전에 끊깁니다)
    - 메모리: 256MB면 충분합니다.
-4. **구성 → 권한** → 실행 역할 이름을 눌러 IAM으로 이동 → **권한 추가 → 인라인 정책** 에 아래를 넣습니다.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": "bedrock:InvokeModel",
-    "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0"
-  }]
-}
-```
-
-5. (선택) **구성 → 환경 변수** 에 `MODEL_ID` 를 넣으면 다른 Bedrock 모델을 쓸 수 있습니다. 없으면 `amazon.nova-lite-v1:0`.
+4. **구성 → 환경 변수 → 편집** 에 아래를 넣습니다.
+   - `GEMINI_API_KEY`: 1-1에서 만든 키 (필수, `GOOGLE_API_KEY` 이름도 인식)
+   - `GEMINI_MODEL`: (선택) 다른 Gemini 모델 이름. 없으면 `gemini-3.6-flash`.
 
 ### 1-3. 함수 URL 만들기
 
@@ -136,10 +126,10 @@ aws s3 cp dist s3://<버킷이름> --recursive --exclude "*" --include "*.html" 
 ## 5. 확인
 
 - 사이트 주소로 접속해 `demo` / `demo1234` 로 로그인합니다. (브라우저에서 처음 열 때 자동으로 만들어짐)
-- 일기를 저장했을 때 도서관 화면에 **기본 요약 모드** 배지가 없고, 요약이 자연스러운 문장이면 Lambda가 연결된 것입니다.
-- 배지가 보이거나 요약이 문장 잘라 붙이기 수준이면 브라우저 개발자 도구 콘솔에서 `호담 AI(Lambda)` 경고를 확인합니다.
+- 일기를 저장했을 때 요약이 자연스러운 문장이고, 개발자 도구 콘솔에 `호담 AI(Lambda)` 경고가 없으면 Lambda가 연결된 것입니다. (**기본 요약 모드** 배지는 개발 서버에서만 보입니다)
+- 요약이 일기 문장을 잘라 붙인 수준이면 브라우저 개발자 도구 콘솔에서 `호담 AI(Lambda)` 경고를 확인합니다.
   - CORS 오류 → 함수 URL의 허용 오리진에 사이트 주소가 정확히 들어 있는지(끝에 `/` 없이) 확인
-  - 502 → Lambda **모니터링 → CloudWatch 로그** 에서 Bedrock 권한·모델 액세스 오류 확인
+  - 502 → Lambda **모니터링 → CloudWatch 로그** 의 `Error:` 줄에서 확인 (`GEMINI_API_KEY 환경 변수가 없습니다`, `Gemini HTTP 400/403` 키 오류, `404` 모델 이름, `429` 할당량)
   - 시간 초과 → Lambda 제한 시간이 1분인지 확인
 
 ## 알아 둘 점

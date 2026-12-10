@@ -1,13 +1,13 @@
 /* 챗봇 '호담'의 두뇌 (브라우저 쪽).
  *
  * VITE_AI_URL(Lambda Function URL)이 있으면 일기를 Lambda로 보내고,
- * Lambda가 Amazon Bedrock(Nova Lite)으로 분석한 결과를 받는다. (lambda/hodam/lambda_function.py)
+ * Lambda가 Google Gemini API로 분석한 결과를 받는다. (lambda/hodam/index.mjs)
  * 주소가 없거나 호출이 실패하면 규칙 기반(키워드) 분석으로 대신한다.
  * 브라우저에는 API 키를 두지 않는다.
  */
 
 const AI_URL = (import.meta.env.VITE_AI_URL || '').trim();
-const TIMEOUT_MS = {analysis: 25000, portfolio: 50000};
+const TIMEOUT_MS = {analysis: 25000, portfolio: 70000}; // 실측: 하루 요약 5~12초, 일기 30편 포트폴리오 약 30초
 
 export const aiEnabled = () => Boolean(AI_URL);
 
