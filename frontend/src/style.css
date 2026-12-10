@@ -125,6 +125,18 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; margin: 0 0 .5em; }
 .btn img { width: 24px; height: 24px; image-rendering: pixelated; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+/* ---------- 확인·입력 창 (common.js ask) ---------- */
+dialog.ask { width: min(460px, calc(100% - 32px)); max-width: none; margin: auto; padding: 0; color: var(--ink); background: none; }
+dialog.ask::backdrop { background: rgba(52, 38, 50, .6); }
+dialog.ask[open] { animation: ask-pop .18s steps(3); }
+@keyframes ask-pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ask-head { display: flex; align-items: center; gap: 12px; }
+.ask-head img { width: 96px; flex: none; image-rendering: pixelated; }
+.ask-head h2 { margin: 0; font-size: 1.1rem; color: var(--burgundy); line-height: 1.4; }
+.ask-msg { margin: 10px 0 0; line-height: 1.6; }
+dialog.ask input { margin-top: 12px; }
+.ask-btns { justify-content: flex-end; margin-top: 16px; }
+
 /* ---------- 폼 ---------- */
 label { display: block; font-weight: 700; margin: 12px 0 4px; font-size: .95rem; }
 input[type=text], input[type=password], input[type=number], input[type=date], select, textarea {

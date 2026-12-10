@@ -1,4 +1,4 @@
-import {REQ, api, asset, getToken, go, setToken, showFlash} from '../common.js';
+import {REQ, api, ask, asset, getToken, go, setToken, showFlash} from '../common.js';
 
 const app = document.getElementById('app');
 
@@ -61,7 +61,12 @@ idInput.addEventListener('invalid', () => {
 });
 
 document.getElementById('demo-reset').addEventListener('click', async e => {
-  if (!confirm('시연 계정(demo·friend)의 일기와 포트폴리오를 지우고 처음 상태(29/30일)로 되돌릴까요?\n다른 계정은 그대로 남아요.')) return;
+  const yes = await ask({
+    title: '시연 계정을 처음 상태로 되돌릴까요?',
+    message: 'demo·friend 계정의 일기와 포트폴리오를 지우고 오늘 기준 29/30일 상태로 다시 만들어요.\n다른 계정은 그대로 남아요.',
+    ok: '되돌리기', pose: 'surprise',
+  });
+  if (!yes) return;
   e.target.disabled = true;
   try {
     await api('/api/demo/reset', {});

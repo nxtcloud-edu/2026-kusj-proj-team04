@@ -130,3 +130,7 @@
   - 변경 파일: frontend/src/local/server.js(매칭 키워드를 비교용 키 → 원래 표기 Map으로), frontend/src/local/ai.js(plainHeadline으로 「」 안 내용만 대표 경험 제목에 사용, 성과 표현 6개 추가), README.md(고친 버그)
   - 검증 결과: npm run build 성공. 로컬 미리보기(AI가 CORS에 막혀 기본 요약)에서 demo 초기화 → "로그인 오류 원인을 드디어 찾았다…고치고" 일기가 성과 있음으로 처리, 최종 포트폴리오 대출증 기록이 「」·해냄! 없이 표시되고 12-10 기록 포함, 매칭 공통 키워드가 개발·IT로 표시·점수 55% 그대로. 콘솔 오류 없음.
   - 배포 영향 및 후속 작업: 저장 형식 변경 없음. 매칭 비교에서 띄어쓰기만 다른 키워드도 같은 단어로 셈. 이미 만들어진 기본 요약 포트폴리오의 제목은 그대로이고 새로 엮을 때 반영(demo는 처음 상태로 되돌리기로 새로 만들어짐).
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 브라우저 기본 창(prompt·confirm)을 사이트 테마 창으로 교체
+  - 변경 파일: frontend/src/common.js(ask: <dialog> 기반 확인·입력 창), frontend/src/pages/match.js(열람 신청 한마디 입력), frontend/src/pages/index.js(처음 상태로 되돌리기 확인), frontend/src/style.css(dialog.ask), README.md(고친 버그)
+  - 검증 결과: npm run build 성공, src에 confirm·prompt·alert 호출 없음. 로컬 미리보기에서 열람 신청 창이 기본 문구 선택 상태로 열리고, 글을 바꿔 Enter → 신청 저장('백엔드 스터디 같이 해요!')·토스트 표시. 되돌리기 창에서 Esc → 아무것도 바뀌지 않음, 되돌리기 → demo 일기 29편·보낸 신청 삭제·안내 문구 표시. 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 저장 형식 변경 없음. 다음 배포에 포함.

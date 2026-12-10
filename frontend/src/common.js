@@ -69,6 +69,42 @@ export function toast(msg, ms = 3000) {
   toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
+/* 사이트 테마의 확인·입력 창 (브라우저 기본 confirm/prompt 대신).
+ * input이 없으면 확인 여부(true/false), 있으면 입력한 글(취소하면 null)을 돌려준다.
+ * Esc·바깥 클릭·취소는 모두 취소로 본다. */
+export function ask({title = '', message = '', input = null, ok = '확인', cancel = '취소', pose = 'think'} = {}) {
+  return new Promise(resolve => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'dialog ask';
+    dlg.setAttribute('aria-labelledby', 'ask-title');
+    dlg.innerHTML = `<form method="dialog">
+        <div class="ask-head">
+          <img src="${asset('character/hodam_' + pose + '.png')}" alt="">
+          <h2 id="ask-title">${esc(title)}</h2>
+        </div>
+        ${message ? `<p class="ask-msg">${esc(message).replace(/\n/g, '<br>')}</p>` : ''}
+        ${input ? `<label class="sr-only" for="ask-input">${esc(input.label || title)}</label>
+          <input id="ask-input" type="text" maxlength="${input.maxLength || 200}" value="${esc(input.value || '')}" placeholder="${esc(input.placeholder || '')}" autocomplete="off">` : ''}
+        <div class="btn-row ask-btns">
+          <button class="btn secondary" type="button" data-cancel>${esc(cancel)}</button>
+          <button class="btn" type="submit" value="ok">${esc(ok)}</button>
+        </div>
+      </form>`;
+    document.body.appendChild(dlg);
+    const field = dlg.querySelector('#ask-input');
+    dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close('cancel'));
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close('cancel'); }); // 바깥(배경) 클릭
+    dlg.addEventListener('close', () => {
+      const confirmed = dlg.returnValue === 'ok';
+      const value = field ? (confirmed ? field.value : null) : confirmed;
+      dlg.remove();
+      resolve(value);
+    });
+    dlg.showModal();
+    if (field) { field.focus(); field.select(); } else dlg.querySelector('button[type=submit]').focus();
+  });
+}
+
 export function thinkingHTML(text) {
   return `<div class="thinking"><img src="${asset('character/hodam_read.png')}" alt=""><p><b>${esc(text)}</b><br><span class="muted">잠시만 기다려 주세요.</span></p></div>`;
 }

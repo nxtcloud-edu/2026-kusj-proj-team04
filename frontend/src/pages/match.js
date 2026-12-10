@@ -1,4 +1,4 @@
-import {api, boot, esc, hodam, link, toast} from '../common.js';
+import {api, ask, boot, esc, hodam, link, toast} from '../common.js';
 
 await boot('match');
 const app = document.getElementById('app');
@@ -42,7 +42,12 @@ async function render() {
   </div>`;
 
   app.querySelectorAll('button[data-to]').forEach(b => b.addEventListener('click', async () => {
-    const message = prompt(`${b.dataset.name}님에게 보낼 한마디 (선택)`, '같이 프로젝트 해 보실래요?');
+    const message = await ask({
+      title: `${b.dataset.name}님에게 열람 신청`,
+      message: '함께하고 싶은 이유를 한마디 남겨 보세요. (선택)\n상대가 수락하면 서로의 연락처가 공개돼요.',
+      input: {value: '같이 프로젝트 해 보실래요?', label: '보낼 한마디', maxLength: 200},
+      ok: '신청 보내기', pose: 'wave',
+    });
     if (message === null) return;
     try { await api(`/api/match/${encodeURIComponent(b.dataset.to)}`, {message}); toast('신청을 보냈어요!'); render(); }
     catch (e) { toast(e.message); }
