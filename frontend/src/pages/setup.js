@@ -83,7 +83,7 @@ document.getElementById('form').addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     await api('/api/me', body, 'PUT');
-    go('library');
+    go(first ? 'entrance' : 'library');
   } catch (err) {
     toast(err.message);
     btn.disabled = false;

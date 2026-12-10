@@ -191,3 +191,11 @@
 - [x] README/AGENTS/steering/KIRO_DEPLOY에 위 파일 경로 연결
 - [ ] 실제 Linux/systemd 서비스 설치·실행: EC2 접근/배포는 이번 요청 범위 밖
 - [x] junyoung 원격 push 및 main 병합 요청을 PR #6으로 등록: https://github.com/nxtcloud-edu/2026-kusj-proj-team04/pull/6 (실제 최종 병합 결과는 GitHub PR/merge commit 이력 참조)
+
+## 2026-12-10 / junyoung / 로그인 진입 동선 재확인
+- [x] 사용자 의도를 마당 도착→도서관 문 입장으로 재확인하고 index.js의 로그인/세션 복원 목적지를 entrance로 변경
+- [x] setup.js 최초 설정 완료는 마당, 기존 내 정보 수정은 로비 복귀 유지
+- [x] 실제 브라우저: 유지 세션 index→마당, 로그아웃→로그인→마당, 문 클릭→걸어서 로비 입장 확인
+- [x] 프론트 lint/build 통과. 백엔드/API/DB 변경 없음
+- [x] KIRO_DEPLOY_PROMPT.md, KIRO_DEPLOY.md, README.md의 현재 진입 안내 갱신
+- 실제 운영 반영은 프론트 재빌드/S3 갱신 필요. AWS 변경은 수행하지 않음.

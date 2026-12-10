@@ -4,10 +4,10 @@ import {REQ, api, asset, getToken, go, setToken, showFlash} from '../common.js';
 const app = document.getElementById('app');
 
 if (getToken()) {
-  // 이미 로그인했다면 바로 로비(또는 기본 정보 입력)로
+  // 이미 로그인했다면 마당(또는 기본 정보 입력)에서 시작
   try {
     const me = await api('/api/me');
-    go(me.user.period_days ? 'library' : 'setup');
+    go(me.user.period_days ? 'entrance' : 'setup');
     await new Promise(() => {});
   } catch { /* 유효하지 않은 세션은 api에서 정리한다. 네트워크 오류는 기존 토큰을 보존한다. */ }
 }
@@ -91,7 +91,7 @@ document.querySelectorAll('form[data-panel]').forEach(form => form.addEventListe
     const {token} = await api(form.dataset.panel === 'login' ? '/api/login' : '/api/signup', body);
     setToken(token);
     const me = await api('/api/me');
-    go(me.user.period_days ? 'library' : 'setup');
+    go(me.user.period_days ? 'entrance' : 'setup');
   } catch (err) {
     document.getElementById('msg').innerHTML = `<div class="flash mt">${err.message}</div>`;
     btn.disabled = false;
