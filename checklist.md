@@ -215,3 +215,7 @@
   - 변경 파일: README.md·checklist.md(양쪽 기록 보존, 되돌리기 창 설명 수정), frontend/src/pages/match.js(팀원의 카드 안 편지 신청 사용, 테마 창 제거), frontend/src/pages/book.js(팀원의 호담 대출증 안내 사용, 대출증 설명 문단 제거), frontend/src/pages/index.js(world.js와 ask import 함께 사용), frontend/src/style.css(.card-intro 삭제)
   - 검증 결과: node scripts/release-check.mjs --install 통과(backend 테스트, lint, 구문 검사, 10개 HTML 빌드, diff --check). 로컬 서버 모드(backend/server.mjs + VITE_API_URL)에서 127.0.0.1:5174(모바일 375px)로 가입·기본 정보·일기 저장 → 저장소가 비어 있는 localhost:5174 탭에서 같은 계정으로 로그인 → 책장 1/30과 같은 일기 제목 확인. 콘솔 오류 없음. 테스트 DB는 저장소 밖 임시 폴더에 두었다.
   - 배포 영향 및 후속 작업: 기기 간 로그인은 EC2에 backend를 띄우고 frontend를 VITE_API_URL로 다시 빌드해 S3에 올려야 적용된다(KIRO_DEPLOY.md junyoung 절). 서버 모드는 demo·friend 계정과 처음 상태로 되돌리기를 제공하지 않으므로 부스 시연 계정 준비 방법을 정해야 한다.
+- [x] 2026-12-11 / starrym2010 / dev/starrym2010 / 브라우저 탭 제목의 예전 이름과 포트폴리오 대기 문구 수정
+  - 변경 파일: frontend/*.html 10개(<title>), frontend/src/pages/book.js·write.js(document.title)의 "· 일기가 경력으로"를 "· 경험 도서관"으로, frontend/src/common.js(최종 포트폴리오 버튼 "(최대 30초)" → "(보통 30초쯤 걸려요)", 실제 대기 한도는 70초)
+  - 검증 결과: npm run build 성공, 빌드 결과의 HTML·JS에 예전 이름 없음(about.html 제외). 로컬 미리보기에서 앞마당·일기 쓰기(날짜 제목)·포트폴리오 서가 탭 제목이 "… · 경험 도서관"으로 표시됨. 같은 날 서버 모드(로컬 서버+Gemini)·브라우저 저장 모드·운영 사이트(claudetest1 계정) 기능 점검에서 가입·기본 정보·일기·Gemini 요약·추가 질문·쪽지 중간 포트폴리오·최종 포트폴리오·대출증 안내·매칭 수락/거절·알림·대화방·로그아웃·권한 차단·되돌리기 정상.
+  - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영. frontend/public/about.html 바닥글의 "경험 도서관 · 일기가 경력으로???"는 소개 페이지 담당자 확인 필요. 운영 DB에 점검용 claudetest1 계정(일기 1편)이 남아 있음.

@@ -175,7 +175,7 @@ export async function discoverNote(note) {
 export async function makeFinalPortfolio(btn) {
   btn.disabled = true;
   const old = btn.innerHTML;
-  btn.textContent = '호담이가 책을 엮는 중… (최대 30초)';
+  btn.textContent = '호담이가 책을 엮는 중… (보통 30초쯤 걸려요)';
   try {
     const data = await api('/api/portfolios/final', {});
     go('book', {id: data.id});
