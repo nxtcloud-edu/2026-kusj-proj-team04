@@ -235,3 +235,8 @@
   - 변경 파일: backend/scripts/create-loan-sample.mjs(--days 1~30, 기본 30. 29면 오늘만 비워 두어 체험자가 오늘 일기를 쓰면 30/30이 됨)
   - 검증 결과: 빈 임시 DB에서 반복 명령으로 체험 계정 20개 생성(약 23초) → 모두 29/30·오늘 비어 있음. 그중 한 계정이 정한 비밀번호로만 로그인되고, 오늘 일기를 쓰면 30/30·포트폴리오 엮기 가능이 됨.
   - 배포 영향 및 후속 작업: 운영 DB에 만들려면 EC2에서 서버를 멈추고 백업 후 실행. 작성 기간이 만든 날 끝나므로 부스 당일에 만들어야 한다. 비밀번호 규칙은 문서에 적지 않는다.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 운영 사이트(HTTP)에서 대화방 메시지가 전송되지 않는 문제 수정
+  - 원인: 대화방 보내기가 crypto.randomUUID()를 쓰는데, 이 함수는 HTTPS·localhost에서만 있어 HTTP로 여는 S3 사이트에서는 보내기 버튼을 누르면 오류가 났다. 로컬 점검은 localhost라 재현되지 않았다.
+  - 변경 파일: frontend/src/uuid.js(새 파일, randomUUID가 없으면 getRandomValues로 UUID v4 생성), frontend/src/pages/chat.js(메시지 client_id), frontend/src/local/server.js(브라우저 저장 모드의 알림·대화방 id)
+  - 검증 결과: npm run lint 통과, npm run build 성공, backend 테스트 4개 통과. 운영 사이트에서 randomUUID가 없는 것(isSecureContext false) 확인. 같은 조건의 LAN 주소 HTTP 미리보기에서 demo로 열람 신청 수락 → 대화방 자동 생성 → 편지 보내기 → "편지를 전했어요." 표시, 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영(서버 재시작 불필요). 장기적으로는 HTTPS(CloudFront 등) 적용 권장.
