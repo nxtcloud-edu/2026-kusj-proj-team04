@@ -16,7 +16,7 @@ const d = p.data || {};
 const list = arr => (arr || []).map(x => `<li>${esc(x)}</li>`).join('');
 const issued = new Date().toLocaleDateString('ko-KR', {year: 'numeric', month: '2-digit', day: '2-digit'}).replace(/\s/g, '').replace(/\.$/, '');
 const rows = (d.highlights || []).slice(0, 10);
-document.title = `${d.title || '포트폴리오'} · 일기가 경력으로`;
+document.title = `${d.title || '포트폴리오'} · 경험 도서관`;
 
 app.innerHTML = `
 <div class="container">

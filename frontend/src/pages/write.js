@@ -18,7 +18,7 @@ let entry = null;
 try { entry = (await api(`/api/entries/${date}`)).entry; } catch (_) { /* 아직 안 쓴 날 */ }
 const color = BOOK_COLORS.includes(param('color')) ? param('color') : (entry?.book_color || u.book_color || 'pink');
 const dayNo = Math.round((new Date(date) - new Date(prog.start)) / 86400000) + 1;
-document.title = `${date} 일기 · 일기가 경력으로`;
+document.title = `${date} 일기 · 경험 도서관`;
 
 const memo = e => e?.analysis
   ? `<b>${esc(e.analysis.headline)}</b><br>${(e.analysis.keywords || []).slice(0, 5).map(k => '#' + esc(k)).join(' ')}`

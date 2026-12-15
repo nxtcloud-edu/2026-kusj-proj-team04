@@ -122,6 +122,18 @@
   - 변경 파일: frontend/src/summary.js(역량·키워드 칩을 대소문자·띄어쓰기 무시하고 중복 제거, 역량 쪽을 우선)
   - 검증 결과: 운영 사이트에서 Gemini 요약에 '디버깅'이 역량·키워드에 두 번 보이는 것을 사용자가 확인. npm run build 성공. 로컬 미리보기에서 역량 [디버깅, 문제 해결, 웹 개발] + 키워드 [로그인 오류, 디버깅, Web 개발, 문제해결, …]일 때 키워드에서 디버깅·문제해결이 빠짐, 콘솔 오류 없음. 테스트로 바꾼 demo 데이터는 되돌림.
   - 배포 영향 및 후속 작업: 화면 표시만 바뀌고 저장 데이터·매칭 계산은 그대로. 다음 배포에 포함.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 책 화면과 README에 도서 대출증 설명 추가
+  - 변경 파일: frontend/src/pages/book.js(대출증 위에 설명 문단, 인쇄 제외), frontend/src/style.css(.card-intro, #card 이동 여백 72→116px), README.md(6. 포트폴리오 생성)
+  - 검증 결과: npm run build 성공. 로컬 미리보기에서 demo 초기화 → 오늘 일기 저장 → 최종 포트폴리오 생성 → 책 화면에서 설명과 대출증 표시 확인. 창 폭 746px(상단 메뉴 두 줄)에서 '대출증 보기'를 눌러도 제목이 메뉴에 가려지지 않음(제목 116px, 메뉴 아래 96px).
+  - 배포 영향 및 후속 작업: 점검 중 찾은 문제(매칭 키워드가 소문자로 표시, 기본 요약 대출증 기록이 「」 해냄! 형태로 잘림, 기본 요약이 '찾았다·고쳤다'를 성과로 못 봄)는 별도로 정리.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 매칭 키워드 표기, 기본 요약 대출증 제목·성과 단어 수정
+  - 변경 파일: frontend/src/local/server.js(매칭 키워드를 비교용 키 → 원래 표기 Map으로), frontend/src/local/ai.js(plainHeadline으로 「」 안 내용만 대표 경험 제목에 사용, 성과 표현 6개 추가), README.md(고친 버그)
+  - 검증 결과: npm run build 성공. 로컬 미리보기(AI가 CORS에 막혀 기본 요약)에서 demo 초기화 → "로그인 오류 원인을 드디어 찾았다…고치고" 일기가 성과 있음으로 처리, 최종 포트폴리오 대출증 기록이 「」·해냄! 없이 표시되고 12-10 기록 포함, 매칭 공통 키워드가 개발·IT로 표시·점수 55% 그대로. 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 저장 형식 변경 없음. 매칭 비교에서 띄어쓰기만 다른 키워드도 같은 단어로 셈. 이미 만들어진 기본 요약 포트폴리오의 제목은 그대로이고 새로 엮을 때 반영(demo는 처음 상태로 되돌리기로 새로 만들어짐).
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / 브라우저 기본 창(prompt·confirm)을 사이트 테마 창으로 교체
+  - 변경 파일: frontend/src/common.js(ask: <dialog> 기반 확인·입력 창), frontend/src/pages/match.js(열람 신청 한마디 입력), frontend/src/pages/index.js(처음 상태로 되돌리기 확인), frontend/src/style.css(dialog.ask), README.md(고친 버그)
+  - 검증 결과: npm run build 성공, src에 confirm·prompt·alert 호출 없음. 로컬 미리보기에서 열람 신청 창이 기본 문구 선택 상태로 열리고, 글을 바꿔 Enter → 신청 저장('백엔드 스터디 같이 해요!')·토스트 표시. 되돌리기 창에서 Esc → 아무것도 바뀌지 않음, 되돌리기 → demo 일기 29편·보낸 신청 삭제·안내 문구 표시. 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 저장 형식 변경 없음. 다음 배포에 포함.
 
 ## 2026-12-10 / junyoung / junyoung / 살아 있는 경험 도서관 UX 및 서버 알림
 - 사용자 요청에 따라 main 기준 새 로컬 브랜치 `junyoung` 사용. 시작 시 변경 없음. push/merge/AWS 변경 금지.
@@ -199,3 +211,27 @@
 - [x] 프론트 lint/build 통과. 백엔드/API/DB 변경 없음
 - [x] KIRO_DEPLOY_PROMPT.md, KIRO_DEPLOY.md, README.md의 현재 진입 안내 갱신
 - 실제 운영 반영은 프론트 재빌드/S3 갱신 필요. AWS 변경은 수행하지 않음.
+- [x] 2026-12-10 / starrym2010 / dev/starrym2010 / main(서버 모드·알림·채팅) 병합과 충돌 정리, 기기 간 로그인 로컬 확인
+  - 변경 파일: README.md·checklist.md(양쪽 기록 보존, 되돌리기 창 설명 수정), frontend/src/pages/match.js(팀원의 카드 안 편지 신청 사용, 테마 창 제거), frontend/src/pages/book.js(팀원의 호담 대출증 안내 사용, 대출증 설명 문단 제거), frontend/src/pages/index.js(world.js와 ask import 함께 사용), frontend/src/style.css(.card-intro 삭제)
+  - 검증 결과: node scripts/release-check.mjs --install 통과(backend 테스트, lint, 구문 검사, 10개 HTML 빌드, diff --check). 로컬 서버 모드(backend/server.mjs + VITE_API_URL)에서 127.0.0.1:5174(모바일 375px)로 가입·기본 정보·일기 저장 → 저장소가 비어 있는 localhost:5174 탭에서 같은 계정으로 로그인 → 책장 1/30과 같은 일기 제목 확인. 콘솔 오류 없음. 테스트 DB는 저장소 밖 임시 폴더에 두었다.
+  - 배포 영향 및 후속 작업: 기기 간 로그인은 EC2에 backend를 띄우고 frontend를 VITE_API_URL로 다시 빌드해 S3에 올려야 적용된다(KIRO_DEPLOY.md junyoung 절). 서버 모드는 demo·friend 계정과 처음 상태로 되돌리기를 제공하지 않으므로 부스 시연 계정 준비 방법을 정해야 한다.
+- [x] 2026-12-11 / starrym2010 / dev/starrym2010 / 브라우저 탭 제목의 예전 이름과 포트폴리오 대기 문구 수정
+  - 변경 파일: frontend/*.html 10개(<title>), frontend/src/pages/book.js·write.js(document.title)의 "· 일기가 경력으로"를 "· 경험 도서관"으로, frontend/src/common.js(최종 포트폴리오 버튼 "(최대 30초)" → "(보통 30초쯤 걸려요)", 실제 대기 한도는 70초)
+  - 검증 결과: npm run build 성공, 빌드 결과의 HTML·JS에 예전 이름 없음(about.html 제외). 로컬 미리보기에서 앞마당·일기 쓰기(날짜 제목)·포트폴리오 서가 탭 제목이 "… · 경험 도서관"으로 표시됨. 같은 날 서버 모드(로컬 서버+Gemini)·브라우저 저장 모드·운영 사이트(claudetest1 계정) 기능 점검에서 가입·기본 정보·일기·Gemini 요약·추가 질문·쪽지 중간 포트폴리오·최종 포트폴리오·대출증 안내·매칭 수락/거절·알림·대화방·로그아웃·권한 차단·되돌리기 정상.
+  - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영. frontend/public/about.html 바닥글의 "경험 도서관 · 일기가 경력으로???"는 소개 페이지 담당자 확인 필요. 운영 DB에 점검용 claudetest1 계정(일기 1편)이 남아 있음.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 다시 로그인하면 처음 자리에서 시작, 로비에 들어오면 지도에 맞춰 스크롤
+  - 변경 파일: frontend/src/common.js(setToken이 로그인·로그아웃·세션 만료 때 sessionStorage의 hodam-pos·hodam-courtyard-pos를 지움), frontend/src/pages/library.js(로비 진입 시 지도 프레임을 상단 메뉴 바로 아래로 스크롤하고 지도에 포커스, 메뉴 높이가 늦게 바뀌면 처음 2초 안에 다시 맞춤, 새로고침 스크롤 복원 끔)
+  - 검증 결과: npm run build 성공. 로컬 미리보기(브라우저 저장 모드, demo)에서 앞마당 위치를 옮긴 뒤 나가기→다시 로그인하면 시작 자리(720,880)로 돌아옴. 로비 진입 시 데스크톱(1024px)은 지도 윗변이 메뉴 아래 8px, 모바일(375px)은 메뉴 바로 아래에 맞춰짐. 콘솔 오류 없음.
+  - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영. 같은 탭 안에서 책장 등에 다녀올 때의 위치 기억은 그대로 유지된다.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 서버 모드에서 대출증을 확인할 계정을 만드는 스크립트 추가
+  - 변경 파일: backend/scripts/create-loan-sample.mjs(새 파일, 작성 기간 30일을 모두 채운 계정을 서버 DB에 추가. 이미 있는 아이디는 건드리지 않고, 서버가 켜져 있으면 멈춤), backend/package.json(npm run sample:loan)
+  - 검증 결과: 빈 임시 DB와 로컬 서버 모드 테스트 DB에서 실행 → 30/30일, 같은 아이디로 다시 실행하면 "이미 있는 아이디"로 중단, 서버 실행 중에는 실행 거부. 로컬 서버(Gemini)로 그 계정 로그인 → 로비 "포트폴리오 엮기" → 책 화면과 도서 대출증(완독 행) 표시 확인.
+  - 배포 영향 및 후속 작업: 운영 서버에서 쓰려면 EC2에서 서버를 잠시 멈추고 DB를 백업한 뒤 실행해야 한다. 만든 계정은 매칭 후보에 보일 수 있다. 비밀번호는 문서에 적지 않는다.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 아이폰에서 방향 패드를 길게 누르면 글자 선택·복사 메뉴가 뜨는 문제 수정
+  - 변경 파일: frontend/src/style.css(.map-wrap과 그 안 이미지에 user-select·-webkit-touch-callout 끔, 이미지 끌기 끔), frontend/src/walk.js(방향 버튼의 touchstart 기본 동작과 contextmenu 막음. 입장(●) 버튼은 click을 써야 해서 touchstart는 막지 않음), frontend/src/pages/library.js(lint 오류: history·ResizeObserver를 window.으로 참조, 동작 같음)
+  - 검증 결과: npm run lint 통과(직전 커밋의 library.js 오류 3건 포함 해결), npm run build 성공. 미리보기(375px)에서 방향 버튼 user-select none, touchstart·contextmenu 기본 동작이 막히는 것 확인. 실제 아이폰 길게 누르기와 이동은 기기에서 확인 필요(미리보기 창이 숨겨져 화면 갱신이 멈춰 이동은 시험하지 못함).
+  - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영. 부스 전에 아이폰으로 방향 패드 길게 누르기·입장 버튼을 확인한다.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 부스 체험용 29/30일 계정을 만들 수 있게 스크립트에 --days 옵션 추가
+  - 변경 파일: backend/scripts/create-loan-sample.mjs(--days 1~30, 기본 30. 29면 오늘만 비워 두어 체험자가 오늘 일기를 쓰면 30/30이 됨)
+  - 검증 결과: 빈 임시 DB에서 반복 명령으로 체험 계정 20개 생성(약 23초) → 모두 29/30·오늘 비어 있음. 그중 한 계정이 정한 비밀번호로만 로그인되고, 오늘 일기를 쓰면 30/30·포트폴리오 엮기 가능이 됨.
+  - 배포 영향 및 후속 작업: 운영 DB에 만들려면 EC2에서 서버를 멈추고 백업 후 실행. 작성 기간이 만든 날 끝나므로 부스 당일에 만들어야 한다. 비밀번호 규칙은 문서에 적지 않는다.

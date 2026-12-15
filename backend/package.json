@@ -9,6 +9,7 @@
     "start": "node --env-file-if-exists=.env server.mjs",
     "migrate": "node --env-file-if-exists=.env database.mjs",
     "test": "node --test test/*.test.mjs",
-    "backup": "node --env-file-if-exists=.env backup.mjs"
+    "backup": "node --env-file-if-exists=.env backup.mjs",
+    "sample:loan": "node --env-file-if-exists=.env scripts/create-loan-sample.mjs"
   }
 }

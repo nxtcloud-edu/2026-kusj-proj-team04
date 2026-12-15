@@ -55,7 +55,8 @@ export const FIELDS = {
 
 const ACHIEVE_WORDS = ['완료', '완성', '끝냈', '끝났', '마쳤', '마무리', '해냈', '성공', '합격', '통과', '제출', '발표했', '수상',
   '만들었', '배웠', '공부했', '풀었', '읽었', '작성했', '구현', '배포', '참여했', '다녀왔', '수료', '취득',
-  '올렸', '정리했', '연습했', '준비했', '도전했', '시연했', '설명했', '해결했', '개선했', '설계했', '분석했', '기여했', '진행했'];
+  '올렸', '정리했', '연습했', '준비했', '도전했', '시연했', '설명했', '해결했', '개선했', '설계했', '분석했', '기여했', '진행했',
+  '고쳤', '찾았', '찾아냈', '수정했', '추가했', '바꿨'];
 
 const DEFAULT_RECOMMENDATIONS = {
   '': ['오늘 가장 오래 몰입했던 일을 30분만 더 깊게 파 보기', '관심 가는 분야의 입문 영상 하나 보고 3줄 메모하기'],
@@ -197,6 +198,13 @@ export async function generatePortfolio(profile, entries, kind = 'final') {
   return result || fallbackPortfolio(profile, entries, kind);
 }
 
+/* 기본 요약 제목 '오늘은 「…」 해냄!'에서 「」 안의 내용만 꺼낸다. (대출증·대표 경험 제목용) */
+function plainHeadline(headline) {
+  const h = String(headline || '');
+  const m = /「(.+)」/.exec(h);
+  return (m ? m[1] : h.replace(/^오늘은\s*/, '')).trim();
+}
+
 function fallbackPortfolio(profile, entries, kind) {
   const interest = profile.interest || '나의 경험';
   const nickname = profile.nickname || '나';
@@ -207,7 +215,7 @@ function fallbackPortfolio(profile, entries, kind) {
     (a.skills || []).forEach(s => count(skills, s));
     (a.keywords || []).forEach(k => count(keywords, k));
     if (a.achieved) {
-      highlights.push({date: e.entry_date, title: (a.headline || '').replace('오늘은 ', ''),
+      highlights.push({date: e.entry_date, title: plainHeadline(a.headline),
         description: (a.achievements?.length ? a.achievements : [a.summary || ''])[0]});
     }
   }
