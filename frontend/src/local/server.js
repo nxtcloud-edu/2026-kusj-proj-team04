@@ -6,6 +6,7 @@
  */
 import {aiEnabled, analyzeEntry, fallbackAnalysis, FIELDS, generatePortfolio} from './ai.js';
 import {DEMO_DIARY, FRIEND_DIARY} from './seed.js';
+import {uuid} from '../uuid.js';
 
 let runtime = {};
 export function configureRuntime(options) { runtime = options; memoryDb = null; }
@@ -429,7 +430,7 @@ function matchRespond(body, user, fromUser) {
 // ---------------------------------------------------------------------------
 // 수신자 소유권을 인증 사용자 기준으로 검사한다.
 function notify(recipient, sender, kind, text) {
-  (db().notifications ||= []).push({id: crypto.randomUUID(), recipient, kind,
+  (db().notifications ||= []).push({id: uuid(), recipient, kind,
     text: (sender.nickname || sender.username) + '님이 ' + text, created_at: nowIso(), read: false});
 }
 function notifications(_body, user) {
@@ -448,7 +449,7 @@ function readNotification(body, user, id) {
 function ensureRoom(a, b) {
   const rooms = db().chat_rooms ||= [];
   let room = rooms.find(r => r.members.includes(a) && r.members.includes(b));
-  if (!room) {room = {id: crypto.randomUUID(), members: [a, b].sort(), messages: [], created_at: nowIso()}; rooms.push(room);}
+  if (!room) {room = {id: uuid(), members: [a, b].sort(), messages: [], created_at: nowIso()}; rooms.push(room);}
   return room;
 }
 function listChats(_body, user) {

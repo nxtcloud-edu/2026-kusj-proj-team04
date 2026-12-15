@@ -1,4 +1,5 @@
 import {api, boot, esc, hodam, param, toast} from '../common.js';
+import {uuid} from '../uuid.js';
 
 const {user} = await boot('chat');
 const app = document.getElementById('app');
@@ -76,7 +77,7 @@ async function refreshRooms() {
 form.addEventListener('submit', async e => {
   e.preventDefault(); if (sending || !selected || !input.value.trim()) return;
   const room = selected, content = input.value.trim();
-  if (!pending || pending.content !== content) pending = {content, client_id: crypto.randomUUID()};
+  if (!pending || pending.content !== content) pending = {content, client_id: uuid()};
   sending = true; const button = form.querySelector('button'); button.disabled = true; input.readOnly = true;
   try {
     const data = await api(`/api/chats/${room}/messages`, pending);
