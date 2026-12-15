@@ -227,3 +227,7 @@
   - 변경 파일: backend/scripts/create-loan-sample.mjs(새 파일, 작성 기간 30일을 모두 채운 계정을 서버 DB에 추가. 이미 있는 아이디는 건드리지 않고, 서버가 켜져 있으면 멈춤), backend/package.json(npm run sample:loan)
   - 검증 결과: 빈 임시 DB와 로컬 서버 모드 테스트 DB에서 실행 → 30/30일, 같은 아이디로 다시 실행하면 "이미 있는 아이디"로 중단, 서버 실행 중에는 실행 거부. 로컬 서버(Gemini)로 그 계정 로그인 → 로비 "포트폴리오 엮기" → 책 화면과 도서 대출증(완독 행) 표시 확인.
   - 배포 영향 및 후속 작업: 운영 서버에서 쓰려면 EC2에서 서버를 잠시 멈추고 DB를 백업한 뒤 실행해야 한다. 만든 계정은 매칭 후보에 보일 수 있다. 비밀번호는 문서에 적지 않는다.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 아이폰에서 방향 패드를 길게 누르면 글자 선택·복사 메뉴가 뜨는 문제 수정
+  - 변경 파일: frontend/src/style.css(.map-wrap과 그 안 이미지에 user-select·-webkit-touch-callout 끔, 이미지 끌기 끔), frontend/src/walk.js(방향 버튼의 touchstart 기본 동작과 contextmenu 막음. 입장(●) 버튼은 click을 써야 해서 touchstart는 막지 않음), frontend/src/pages/library.js(lint 오류: history·ResizeObserver를 window.으로 참조, 동작 같음)
+  - 검증 결과: npm run lint 통과(직전 커밋의 library.js 오류 3건 포함 해결), npm run build 성공. 미리보기(375px)에서 방향 버튼 user-select none, touchstart·contextmenu 기본 동작이 막히는 것 확인. 실제 아이폰 길게 누르기와 이동은 기기에서 확인 필요(미리보기 창이 숨겨져 화면 갱신이 멈춰 이동은 시험하지 못함).
+  - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영. 부스 전에 아이폰으로 방향 패드 길게 누르기·입장 버튼을 확인한다.

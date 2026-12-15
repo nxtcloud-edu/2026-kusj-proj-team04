@@ -268,10 +268,13 @@ export function initWalk(map, options = {}) {
   // 모바일 방향 패드
   document.querySelectorAll('.dpad button').forEach(b => {
     const dir = b.dataset.dir;
+    b.addEventListener('contextmenu', e => e.preventDefault()); // 길게 눌러도 메뉴가 뜨지 않게
     if (dir === 'act') { b.addEventListener('click', () => enter(near)); return; }
     const on = e => { e.preventDefault(); keys.add(dir); };
     const off = () => keys.delete(dir);
     b.addEventListener('pointerdown', on);
+    // iOS Safari는 pointer 이벤트를 막아도 길게 누르면 글자 선택·돋보기가 뜨므로 터치 자체의 기본 동작을 막는다.
+    b.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, off));
   });
 

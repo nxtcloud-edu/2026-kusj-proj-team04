@@ -257,6 +257,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--burgundy); }
 }
 .map-help { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: .85rem; background: rgba(251,246,238,.9); padding: 4px 8px; border: 2px solid var(--ink); }
 kbd { font-family: inherit; border: 2px solid var(--ink); border-bottom-width: 3px; padding: 0 4px; background: var(--cream); font-size: .8em; }
+/* 아이폰에서 방향 패드·지도를 길게 누르면 글자 선택과 복사/저장 메뉴가 뜨지 않게 한다. */
+.map-wrap, .map-wrap img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.map-wrap img { -webkit-user-drag: none; }
 .dpad { display: none; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); gap: 2px; }
 .dpad button { font-size: 1rem; border: 2px solid var(--ink); background: var(--cream); color: var(--ink); touch-action: none; }
 .dpad [data-dir=up] { grid-column: 2; grid-row: 1; }

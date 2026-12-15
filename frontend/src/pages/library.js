@@ -93,7 +93,7 @@ showFlash(document.getElementById('flash'));
 const map = document.getElementById('map');
 initWalk(map);
 // 들어오면 맨 위가 아니라 로비 지도가 상단 메뉴 바로 아래에 맞춰 보이게 한다.
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // 새로고침해도 지도에 맞춘다
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; // 새로고침해도 지도에 맞춘다
 let alignedY = null;
 function alignMap() {
   const bar = document.querySelector('.topbar')?.offsetHeight || 0;
@@ -105,7 +105,7 @@ map.focus({preventScroll: true});
 // 글꼴·알림 종이 늦게 붙으면 상단 메뉴 높이가 바뀌므로, 처음 2초 동안 직접 스크롤하지 않았다면 다시 맞춘다.
 const topbar = document.querySelector('.topbar');
 if (topbar && window.ResizeObserver) {
-  const watch = new ResizeObserver(() => { if (window.scrollY === alignedY) alignMap(); });
+  const watch = new window.ResizeObserver(() => { if (window.scrollY === alignedY) alignMap(); });
   watch.observe(topbar);
   setTimeout(() => watch.disconnect(), 2000);
 }
