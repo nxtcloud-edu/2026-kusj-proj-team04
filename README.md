@@ -97,7 +97,9 @@ This repository is for the Korea University Sejong AI Team Project - Team 04.
 
 ## 🧑‍💻 역할 분담
 정정빈 - 웹 소개 페이지 구현 및 검토
+
 한예림, 변준영 - 코드 구현 및 검토
+
 배자현 - 디자인 구현 및 검토
 
 ---
