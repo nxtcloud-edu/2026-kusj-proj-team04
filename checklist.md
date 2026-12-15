@@ -231,3 +231,7 @@
   - 변경 파일: frontend/src/style.css(.map-wrap과 그 안 이미지에 user-select·-webkit-touch-callout 끔, 이미지 끌기 끔), frontend/src/walk.js(방향 버튼의 touchstart 기본 동작과 contextmenu 막음. 입장(●) 버튼은 click을 써야 해서 touchstart는 막지 않음), frontend/src/pages/library.js(lint 오류: history·ResizeObserver를 window.으로 참조, 동작 같음)
   - 검증 결과: npm run lint 통과(직전 커밋의 library.js 오류 3건 포함 해결), npm run build 성공. 미리보기(375px)에서 방향 버튼 user-select none, touchstart·contextmenu 기본 동작이 막히는 것 확인. 실제 아이폰 길게 누르기와 이동은 기기에서 확인 필요(미리보기 창이 숨겨져 화면 갱신이 멈춰 이동은 시험하지 못함).
   - 배포 영향 및 후속 작업: 프론트 재빌드·S3 배포 시 반영. 부스 전에 아이폰으로 방향 패드 길게 누르기·입장 버튼을 확인한다.
+- [x] 2026-12-15 / starrym2010 / dev/starrym2010 / 부스 체험용 29/30일 계정을 만들 수 있게 스크립트에 --days 옵션 추가
+  - 변경 파일: backend/scripts/create-loan-sample.mjs(--days 1~30, 기본 30. 29면 오늘만 비워 두어 체험자가 오늘 일기를 쓰면 30/30이 됨)
+  - 검증 결과: 빈 임시 DB에서 반복 명령으로 체험 계정 20개 생성(약 23초) → 모두 29/30·오늘 비어 있음. 그중 한 계정이 정한 비밀번호로만 로그인되고, 오늘 일기를 쓰면 30/30·포트폴리오 엮기 가능이 됨.
+  - 배포 영향 및 후속 작업: 운영 DB에 만들려면 EC2에서 서버를 멈추고 백업 후 실행. 작성 기간이 만든 날 끝나므로 부스 당일에 만들어야 한다. 비밀번호 규칙은 문서에 적지 않는다.

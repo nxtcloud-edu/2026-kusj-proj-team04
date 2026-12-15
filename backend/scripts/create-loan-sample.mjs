@@ -1,15 +1,21 @@
 /* 대출증 확인용 계정 만들기: 작성 기간 30일을 모두 채운 계정을 서버 DB에 추가한다.
  * 사용법 (backend 폴더, 서버를 멈춘 상태에서):
- *   npm run sample:loan -- <아이디> <비밀번호> [닉네임]
+ *   npm run sample:loan -- [--days 29] <아이디> <비밀번호> [닉네임]
+ * - --days: 채울 일기 수(1~30, 기본 30). 29로 하면 오늘 하루만 비워 두어, 체험자가 오늘 일기를 쓰고 바로 포트폴리오를 엮을 수 있다.
+ *   작성 기간은 오늘 끝나므로 다음 날부터는 기간이 지나 새 일기를 쓸 수 없다. (부스 당일에 만들 것)
  * - 서버는 DB 내용을 메모리에 들고 있으므로, 켜진 채로 실행하면 서버가 이 계정을 덮어쓴다. 그래서 켜져 있으면 멈춘다.
  * - 이미 있는 아이디는 건드리지 않는다. 다른 계정·세션은 바꾸지 않는다.
  * - 일기 30편은 빠르게 만들기 위해 규칙 기반 요약을 쓴다. (최종 포트폴리오는 사이트에서 엮을 때 AI를 쓴다)
  */
 import {randomBytes, scryptSync, timingSafeEqual} from 'node:crypto';
 
-const [username, password, nickname = '대출증 확인'] = process.argv.slice(2);
-if (!username || !password) {
-  console.error('사용법: npm run sample:loan -- <아이디> <비밀번호> [닉네임]');
+const args = process.argv.slice(2);
+let days = 30;
+const flag = args.indexOf('--days');
+if (flag >= 0) { days = Number(args[flag + 1]); args.splice(flag, 2); }
+const [username, password, nickname = '대출증 확인'] = args;
+if (!username || !password || !Number.isInteger(days) || days < 1 || days > 30) {
+  console.error('사용법: npm run sample:loan -- [--days 1~30] <아이디> <비밀번호> [닉네임]');
   process.exit(1);
 }
 
@@ -64,12 +70,12 @@ try {
 
   const diary = [...DEMO_DIARY, '30일 동안 쓴 일기를 돌아봤다. 처음엔 문법도 헷갈렸는데 이제는 작은 서비스를 직접 만들어 배포까지 할 수 있게 됐다.'];
   const colors = ['pink', 'blue', 'sage', 'yellow', 'lavender', 'peach', 'teal'];
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < days; i++) {
     const date = new Date(Date.parse(start + 'T00:00:00Z') + i * 86400000).toISOString().slice(0, 10);
     await call('POST', '/api/entries', {date, content: diary[i % diary.length], color: colors[i % 7]}, token);
   }
   const {progress} = await call('GET', '/api/me', undefined, token);
-  console.log(`계정 ${username}을 만들었어요. 작성 ${progress.written}/${progress.period}일, 포트폴리오 엮기 가능: ${progress.complete}`);
+  console.log(`계정 ${username}을 만들었어요. 작성 ${progress.written}/${progress.period}일, 오늘 일기 ${progress.wrote_today ? '있음' : '비어 있음'}, 포트폴리오 엮기 가능: ${progress.complete}`);
 } catch (err) {
   console.error('만들지 못했어요:', err.message);
   process.exitCode = 1;
