@@ -21,6 +21,8 @@ export function getToken() {
 export function setToken(t) {
   memoryToken = t;
   try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (_) { /* 저장소 사용 불가 */ }
+  // 로그인·로그아웃마다 앞마당/로비의 걷던 위치를 지워 처음 자리에서 시작한다. (walk.js의 storageKey)
+  try { sessionStorage.removeItem('hodam-pos'); sessionStorage.removeItem('hodam-courtyard-pos'); } catch (_) { /* 무시 */ }
 }
 
 export function go(page, params) {
